@@ -2,7 +2,7 @@ window.FIFA_DATA = {
  "years": [
   {
    "year": 1991,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -36,7 +36,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Robert Prosinečki",
      "country": "Yugoslavia",
-     "club": "Red Star Belgrade rồi Real Madrid",
+     "club": "Red Star Belgrade then Real Madrid",
      "score": "38",
      "unit": "points"
     },
@@ -90,7 +90,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Enzo Scifo",
      "country": "Belgium",
-     "club": "Auxerre rồi Torino",
+     "club": "Auxerre then Torino",
      "score": "7",
      "unit": "points"
     }
@@ -145,7 +145,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 1992,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -179,7 +179,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Jean-Pierre Papin",
      "country": "France",
-     "club": "Marseille rồi Milan",
+     "club": "Marseille then Milan",
      "score": "46",
      "unit": "points"
     },
@@ -188,7 +188,7 @@ window.FIFA_DATA = {
      "tie": true,
      "name": "Brian Laudrup",
      "country": "Denmark",
-     "club": "Bayern Munich rồi Fiorentina",
+     "club": "Bayern Munich then Fiorentina",
      "score": "44",
      "unit": "points"
     },
@@ -242,7 +242,7 @@ window.FIFA_DATA = {
      "tie": true,
      "name": "Jürgen Klinsmann",
      "country": "Germany",
-     "club": "Internazionale rồi Monaco",
+     "club": "Internazionale then Monaco",
      "score": "10",
      "unit": "points"
     }
@@ -287,7 +287,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 1993,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -303,7 +303,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Romário",
      "country": "Brazil",
-     "club": "PSV Eindhoven rồi Barcelona",
+     "club": "PSV Eindhoven then Barcelona",
      "score": "84",
      "unit": "points"
     },
@@ -312,7 +312,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Dennis Bergkamp",
      "country": "Netherlands",
-     "club": "Ajax rồi Internazionale",
+     "club": "Ajax then Internazionale",
      "score": "58",
      "unit": "points"
     },
@@ -430,7 +430,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 1994,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -598,12 +598,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/romario/leistungsdatendetails/spieler/7942/saison/1993"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 1995,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -772,12 +772,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/george-weah/leistungsdatendetails/spieler/8542/saison/1994"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 1996,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -917,12 +917,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ronaldo/leistungsdatendetails/spieler/3140/saison/1995"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 1997,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1081,12 +1081,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ronaldo/leistungsdatendetails/spieler/3140/saison/1996"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 1998,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1236,12 +1236,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/zinedine-zidane/leistungsdatendetails/spieler/3111/saison/1997"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 1999,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1391,12 +1391,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/rivaldo/leistungsdatendetails/spieler/3372/saison/1998"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2000,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1555,12 +1555,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/zinedine-zidane/leistungsdatendetails/spieler/3111/saison/1999"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2001,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1700,12 +1700,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/luis-figo/leistungsdatendetails/spieler/3446/saison/2000"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2002,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -1801,7 +1801,7 @@ window.FIFA_DATA = {
    "stats": {
     "season": "2001/02",
     "winner": "Ronaldo",
-    "clubs": "Inter Milan và Real Madrid",
+    "clubs": "Inter Milan and Real Madrid",
     "total": {
      "apps": 17,
      "goals": 8,
@@ -1855,12 +1855,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ronaldo/leistungsdatendetails/spieler/3140/saison/2001"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2003,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2010,12 +2010,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/zinedine-zidane/leistungsdatendetails/spieler/3111/saison/2002"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2004,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2164,12 +2164,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ronaldinho/leistungsdatendetails/spieler/3373/saison/2003"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2005,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2299,12 +2299,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ronaldinho/leistungsdatendetails/spieler/3373/saison/2004"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2006,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2454,12 +2454,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/fabio-cannavaro/leistungsdatendetails/spieler/5775/saison/2005"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2007,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2609,12 +2609,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/kaka/leistungsdatendetails/spieler/3366/saison/2006"
    },
    "notes": [
-    "Nguồn chỉ ghi quốc gia và điểm số, không ghi câu lạc bộ."
+    "The sources only gave country and points, not clubs."
    ]
   },
   {
    "year": 2008,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2767,7 +2767,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2009,
-   "award": "FIFA World Player of the Year (Cầu thủ thế giới của năm do FIFA bình chọn)",
+   "award": "FIFA World Player of the Year (the award's original name, used 1991–2009)",
    "entries": [
     {
      "rank": 1,
@@ -2783,7 +2783,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Cristiano Ronaldo",
      "country": "Portugal",
-     "club": "Manchester United rồi Real Madrid",
+     "club": "Manchester United then Real Madrid",
      "score": "352",
      "unit": "points"
     },
@@ -2801,7 +2801,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Kaká",
      "country": "Brazil",
-     "club": "Milan rồi Real Madrid",
+     "club": "Milan then Real Madrid",
      "score": "190",
      "unit": "points"
     },
@@ -2846,7 +2846,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Samuel Eto'o",
      "country": "Cameroon",
-     "club": "Barcelona rồi Internazionale",
+     "club": "Barcelona then Internazionale",
      "score": "54",
      "unit": "points"
     },
@@ -2910,7 +2910,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2010,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -2980,7 +2980,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "David Villa",
      "country": "Spain",
-     "club": "Valencia rồi Barcelona",
+     "club": "Valencia then Barcelona",
      "score": "2.25%",
      "unit": "percent"
     },
@@ -3083,7 +3083,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2011,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -3135,7 +3135,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Luis Suárez",
      "country": "Uruguay",
-     "club": "Ajax rồi Liverpool",
+     "club": "Ajax then Liverpool",
      "score": "1.48%",
      "unit": "percent"
     },
@@ -3144,7 +3144,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Diego Forlán",
      "country": "Uruguay",
-     "club": "Atlético Madrid rồi Internazionale",
+     "club": "Atlético Madrid then Internazionale",
      "score": "1.43%",
      "unit": "percent"
     },
@@ -3153,7 +3153,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Samuel Eto'o",
      "country": "Cameroon",
-     "club": "Internazionale rồi Anzhi Makhachkala",
+     "club": "Internazionale then Anzhi Makhachkala",
      "score": "1.34%",
      "unit": "percent"
     },
@@ -3236,7 +3236,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2012,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -3306,7 +3306,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Didier Drogba",
      "country": "Ivory Coast",
-     "club": "Chelsea rồi Shanghai Shenhua",
+     "club": "Chelsea then Shanghai Shenhua",
      "score": "2.60%",
      "unit": "percent"
     },
@@ -3315,7 +3315,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Robin van Persie",
      "country": "Netherlands",
-     "club": "Arsenal rồi Manchester United",
+     "club": "Arsenal then Manchester United",
      "score": "1.45%",
      "unit": "percent"
     },
@@ -3324,7 +3324,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Zlatan Ibrahimović",
      "country": "Sweden",
-     "club": "Milan rồi Paris Saint-Germain",
+     "club": "Milan then Paris Saint-Germain",
      "score": "1.24%",
      "unit": "percent"
     }
@@ -3409,7 +3409,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2013,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -3452,7 +3452,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Neymar",
      "country": "Brazil",
-     "club": "Santos rồi Barcelona",
+     "club": "Santos then Barcelona",
      "score": "3.17%",
      "unit": "percent"
     },
@@ -3488,7 +3488,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Gareth Bale",
      "country": "Wales",
-     "club": "Tottenham Hotspur rồi Real Madrid",
+     "club": "Tottenham Hotspur then Real Madrid",
      "score": "1.32%",
      "unit": "percent"
     },
@@ -3562,7 +3562,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2014,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -3632,7 +3632,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "James Rodríguez",
      "country": "Colombia",
-     "club": "Monaco rồi Real Madrid",
+     "club": "Monaco then Real Madrid",
      "score": "1.47%",
      "unit": "percent"
     },
@@ -3641,7 +3641,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Toni Kroos",
      "country": "Germany",
-     "club": "Bayern Munich rồi Real Madrid",
+     "club": "Bayern Munich then Real Madrid",
      "score": "1.43%",
      "unit": "percent"
     },
@@ -3650,7 +3650,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Ángel Di María",
      "country": "Argentina",
-     "club": "Real Madrid rồi Manchester United",
+     "club": "Real Madrid then Manchester United",
      "score": "1.29%",
      "unit": "percent"
     }
@@ -3705,7 +3705,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2015,
-   "award": "FIFA Ballon d'Or (Quả bóng vàng FIFA, giải gộp giữa FIFA và tạp chí France Football)",
+   "award": "FIFA Ballon d'Or (French for \"Golden Ball\"; a joint award with the magazine France Football, 2010–2015)",
    "entries": [
     {
      "rank": 1,
@@ -3848,7 +3848,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2016,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -3981,7 +3981,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2017,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4006,7 +4006,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Neymar",
      "country": "Brazil",
-     "club": "Barcelona rồi Paris Saint-Germain",
+     "club": "Barcelona then Paris Saint-Germain",
      "score": "6.97%",
      "unit": "percent"
     },
@@ -4134,7 +4134,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2018,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4150,7 +4150,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Cristiano Ronaldo",
      "country": "Portugal",
-     "club": "Real Madrid rồi Juventus",
+     "club": "Real Madrid then Juventus",
      "score": "19.08%",
      "unit": "percent"
     },
@@ -4304,12 +4304,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/luka-modric/leistungsdatendetails/spieler/27992/saison/2017"
    },
    "notes": [
-    "Câu lạc bộ của Ronaldo năm này lấy từ trang tổng quan về giải trên Wikipedia (bách khoa toàn thư mở)."
+    "Ronaldo's club for this year comes from Wikipedia's overview page for the award."
    ]
   },
   {
    "year": 2019,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4459,12 +4459,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/lionel-messi/leistungsdatendetails/spieler/28003/saison/2018"
    },
    "notes": [
-    "Quốc gia được điền theo kiến thức chung, vì nguồn chỉ hiện lá cờ."
+    "Countries were filled in from general knowledge, because the source showed only flags."
    ]
   },
   {
    "year": 2020,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4534,7 +4534,7 @@ window.FIFA_DATA = {
      "tie": false,
      "name": "Thiago",
      "country": "Spain",
-     "club": "Bayern Munich rồi Liverpool",
+     "club": "Bayern Munich then Liverpool",
      "score": "17",
      "unit": "points"
     },
@@ -4617,7 +4617,7 @@ window.FIFA_DATA = {
   },
   {
    "year": 2021,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4787,13 +4787,13 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/robert-lewandowski/leistungsdatendetails/spieler/38253/saison/2020"
    },
    "notes": [
-    "Nguồn là tin tức báo chí, không phải bảng chi tiết chính thức của FIFA, và không có thông tin câu lạc bộ.",
-    "N'Golo Kanté và Jorginho cùng 24 điểm; nguồn xếp Kanté trước."
+    "The source is news reports, not FIFA's official breakdown, and it gives no clubs.",
+    "N'Golo Kanté and Jorginho both have 24 points; the source ranks Kanté first."
    ]
   },
   {
    "year": 2022,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -4933,13 +4933,13 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/lionel-messi/leistungsdatendetails/spieler/28003/saison/2021"
    },
    "notes": [
-    "Nguồn là tin tức báo chí, không phải bảng chi tiết chính thức của FIFA, và không có thông tin câu lạc bộ.",
-    "Kevin De Bruyne và Vinícius Júnior cùng 10 điểm; nguồn xếp De Bruyne hạng 10, Vinícius hạng 11."
+    "The source is news reports, not FIFA's official breakdown, and it gives no clubs.",
+    "Kevin De Bruyne and Vinícius Júnior both have 10 points; the source ranks De Bruyne 10th and Vinícius 11th."
    ]
   },
   {
    "year": 2023,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -5035,7 +5035,7 @@ window.FIFA_DATA = {
    "stats": {
     "season": "2022/23",
     "winner": "Lionel Messi",
-    "clubs": "Paris Saint-Germain và Inter Miami CF",
+    "clubs": "Paris Saint-Germain and Inter Miami CF",
     "total": {
      "apps": 55,
      "goals": 32,
@@ -5119,14 +5119,14 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/lionel-messi/leistungsdatendetails/spieler/28003/saison/2022"
    },
    "notes": [
-    "Nguồn là tin tức báo chí, không phải bảng chi tiết chính thức của FIFA, và không có thông tin câu lạc bộ.",
-    "Lionel Messi và Erling Haaland cùng 48 điểm; Messi thắng nhờ phiếu bầu của các đội trưởng đội tuyển.",
-    "Khvicha Kvaratskhelia và Marcelo Brozović cùng 7 điểm; nguồn xếp Kvaratskhelia hạng 10, Brozović hạng 11."
+    "The source is news reports, not FIFA's official breakdown, and it gives no clubs.",
+    "Lionel Messi and Erling Haaland both have 48 points; Messi won on the captains' votes (votes cast by national team captains).",
+    "Khvicha Kvaratskhelia and Marcelo Brozović both have 7 points; the source ranks Kvaratskhelia 10th and Brozović 11th."
    ]
   },
   {
    "year": 2024,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -5276,12 +5276,12 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/vinicius-junior/leistungsdatendetails/spieler/371998/saison/2023"
    },
    "notes": [
-    "Nguồn là tin tức báo chí, không phải bảng chi tiết chính thức của FIFA."
+    "The source is news reports, not FIFA's official breakdown."
    ]
   },
   {
    "year": 2025,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [
     {
      "rank": 1,
@@ -5441,17 +5441,17 @@ window.FIFA_DATA = {
     "source": "https://www.transfermarkt.com/ousmane-dembele/leistungsdatendetails/spieler/288230/saison/2024"
    },
    "notes": [
-    "Nguồn là tin tức báo chí, không phải bảng chi tiết chính thức của FIFA.",
-    "Quốc gia được điền theo kiến thức chung."
+    "The source is news reports, not FIFA's official breakdown.",
+    "Countries were filled in from general knowledge."
    ]
   },
   {
    "year": 2026,
-   "award": "The Best FIFA Men's Player (cầu thủ nam xuất sắc nhất do FIFA bình chọn)",
+   "award": "The Best FIFA Men's Player (the award's current name, since 2016)",
    "entries": [],
    "stats": null,
    "notes": [],
-   "pending": "Chưa có kết quả. FIFA dự kiến tổ chức lễ trao giải ở Dubai sau World Cup 2026, và dữ liệu hiện chưa có kết quả được công bố."
+   "pending": "No result yet. FIFA plans to hold the ceremony in Dubai after the 2026 World Cup, and no published results were found."
   }
  ]
 };

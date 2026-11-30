@@ -3,37 +3,37 @@
 
   var D = window.FIFA_DATA;
 
-  // Tên giải đấu: [tên gốc, giải thích tiếng Việt]
+  // Competition names: [original name, plain-English explanation]
   var COMP = {
-    'Italy Cup': ['Italy Cup', 'cúp quốc gia Ý'],
-    'Serie A': ['Serie A', 'giải vô địch quốc gia Ý'],
-    'Supercoppa Italiana': ['Supercoppa Italiana', 'Siêu cúp Ý'],
-    'UEFA-Cup (- 2009)': ['UEFA Cup', 'cúp châu Âu của UEFA, giải thứ hai châu Âu, nay là Europa League'],
-    'UEFA Cup Winners\' Cup (-1999)': ['UEFA Cup Winners\' Cup', 'cúp các nhà vô địch cúp quốc gia châu Âu, đã ngừng tổ chức sau 1999'],
-    'UEFA Intertoto Cup (-2009)': ['UEFA Intertoto Cup', 'giải phụ mùa hè của UEFA, đã ngừng tổ chức'],
-    'UEFA Champions League': ['UEFA Champions League', 'giải đấu cấp câu lạc bộ danh giá nhất châu Âu'],
-    'UEFA Champions League Qualifying': ['UEFA Champions League Qualifying', 'vòng loại Champions League'],
-    'UEFA Super Cup': ['UEFA Super Cup', 'Siêu cúp châu Âu, trận giữa hai nhà vô địch hai giải châu Âu'],
-    'Intercontinental Cup': ['Intercontinental Cup', 'cúp liên lục địa, nhà vô địch châu Âu gặp nhà vô địch Nam Mỹ'],
-    'FIFA Club World Cup': ['FIFA Club World Cup', 'giải vô địch các câu lạc bộ thế giới'],
-    'Copa del Rey': ['Copa del Rey', 'cúp quốc gia Tây Ban Nha'],
-    'LaLiga': ['LaLiga', 'giải vô địch quốc gia Tây Ban Nha'],
-    'Supercopa': ['Supercopa', 'Siêu cúp Tây Ban Nha'],
-    'Ligue 1': ['Ligue 1', 'giải vô địch quốc gia Pháp'],
-    'Coupe de France': ['Coupe de France', 'cúp quốc gia Pháp'],
-    'Coupe de la Ligue': ['Coupe de la Ligue', 'cúp liên đoàn Pháp'],
-    'Trophée des Champions': ['Trophée des Champions', 'Siêu cúp Pháp'],
-    'Eredivisie': ['Eredivisie', 'giải vô địch quốc gia Hà Lan'],
-    'KNVB Beker': ['KNVB Beker', 'cúp quốc gia Hà Lan'],
-    'Premier League': ['Premier League', 'giải Ngoại hạng Anh'],
-    'FA Cup': ['FA Cup', 'cúp quốc gia Anh'],
-    'Community Shield': ['Community Shield', 'Siêu cúp Anh'],
-    'Bundesliga': ['Bundesliga', 'giải vô địch quốc gia Đức'],
-    'DFB-Pokal': ['DFB-Pokal', 'cúp quốc gia Đức'],
-    'Franz-Beckenbauer-Supercup': ['Franz-Beckenbauer-Supercup', 'Siêu cúp Đức'],
-    'Major League Soccer': ['Major League Soccer', 'giải nhà nghề Mỹ, viết tắt MLS'],
-    'US Open Cup': ['US Open Cup', 'cúp quốc gia Mỹ'],
-    'Leagues Cup': ['Leagues Cup', 'giải đấu giữa các câu lạc bộ của Mỹ và Mexico']
+    'Italy Cup': ['Italy Cup', 'the Italian national knockout cup'],
+    'Serie A': ['Serie A', "Italy's top league"],
+    'Supercoppa Italiana': ['Supercoppa Italiana', 'the Italian Super Cup'],
+    'UEFA-Cup (- 2009)': ['UEFA Cup', "Europe's second-tier club competition, now called the Europa League"],
+    'UEFA Cup Winners\' Cup (-1999)': ['UEFA Cup Winners\' Cup', 'a European cup for domestic cup winners, discontinued after 1999'],
+    'UEFA Intertoto Cup (-2009)': ['UEFA Intertoto Cup', 'a summer UEFA tournament, now discontinued'],
+    'UEFA Champions League': ['UEFA Champions League', "Europe's top club competition"],
+    'UEFA Champions League Qualifying': ['UEFA Champions League Qualifying', 'the qualifying rounds before the Champions League'],
+    'UEFA Super Cup': ['UEFA Super Cup', "a single match between the winners of Europe's two main club competitions"],
+    'Intercontinental Cup': ['Intercontinental Cup', 'a match between the European and South American club champions'],
+    'FIFA Club World Cup': ['FIFA Club World Cup', 'the world championship for club teams'],
+    'Copa del Rey': ['Copa del Rey', 'the Spanish national knockout cup'],
+    'LaLiga': ['LaLiga', "Spain's top league"],
+    'Supercopa': ['Supercopa', 'the Spanish Super Cup'],
+    'Ligue 1': ['Ligue 1', "France's top league"],
+    'Coupe de France': ['Coupe de France', 'the French national knockout cup'],
+    'Coupe de la Ligue': ['Coupe de la Ligue', 'the French League Cup'],
+    'Trophée des Champions': ['Trophée des Champions', 'the French Super Cup'],
+    'Eredivisie': ['Eredivisie', "the Netherlands' top league"],
+    'KNVB Beker': ['KNVB Beker', 'the Dutch national knockout cup'],
+    'Premier League': ['Premier League', "England's top league"],
+    'FA Cup': ['FA Cup', 'the English national knockout cup'],
+    'Community Shield': ['Community Shield', 'the English Super Cup'],
+    'Bundesliga': ['Bundesliga', "Germany's top league"],
+    'DFB-Pokal': ['DFB-Pokal', 'the German national knockout cup'],
+    'Franz-Beckenbauer-Supercup': ['Franz-Beckenbauer-Supercup', 'the German Super Cup'],
+    'Major League Soccer': ['Major League Soccer', "the top league in the USA, abbreviated MLS"],
+    'US Open Cup': ['US Open Cup', 'the American national knockout cup'],
+    'Leagues Cup': ['Leagues Cup', 'a tournament between American and Mexican clubs']
   };
 
   function el(tag, cls, text) {
@@ -44,11 +44,11 @@
   }
 
   function fmt(n) {
-    return Number(n).toLocaleString('vi-VN');
+    return Number(n).toLocaleString('en-US');
   }
 
-  function scoreText(e) {
-    return e.unit === 'percent' ? e.score + ' phiếu bầu' : e.score + ' điểm';
+  function unitText(e) {
+    return e.unit === 'percent' ? 'of the vote' : 'points';
   }
 
   function metaText(e) {
@@ -57,7 +57,7 @@
     return parts.join(' · ');
   }
 
-  /* ---------- Trang chủ ---------- */
+  /* ---------- Home page ---------- */
   function renderHome() {
     var app = document.getElementById('app');
     var facts = document.getElementById('facts');
@@ -77,9 +77,9 @@
     var best = Object.keys(wins).filter(function (k) { return wins[k] === max; });
 
     [
-      [String(withResults), 'kỳ trao giải có kết quả'],
-      [max + ' lần', 'nhiều nhất: ' + best.join(', ')],
-      [String(latest), 'năm mới nhất có kết quả']
+      [String(withResults), 'years with results'],
+      [max + ' wins', 'most wins: ' + best.join(', ')],
+      [String(latest), 'latest year with results']
     ].forEach(function (f) {
       var box = el('div', 'fact');
       box.appendChild(el('b', null, f[0]));
@@ -87,43 +87,29 @@
       facts.appendChild(box);
     });
 
-    var decades = {};
+    // One plain grid, in year order
+    var grid = el('div', 'tiles');
     D.years.forEach(function (y) {
-      var d = Math.floor(y.year / 10) * 10;
-      (decades[d] = decades[d] || []).push(y);
+      var a = el('a', 'tile');
+      a.href = 'year.html?y=' + y.year;
+      a.appendChild(el('span', 'y', String(y.year)));
+      if (y.entries.length) {
+        a.appendChild(el('span', 'w', y.entries[0].name));
+      } else {
+        a.classList.add('pending');
+        a.appendChild(el('span', 'w', 'No result yet'));
+      }
+      grid.appendChild(a);
     });
-
-    Object.keys(decades).sort().forEach(function (d) {
-      var list = decades[d];
-      var sec = el('section', 'decade');
-      var h = el('h2', null, 'Thập niên ' + d);
-      h.appendChild(el('small', null, list[0].year + '–' + list[list.length - 1].year));
-      sec.appendChild(h);
-
-      var grid = el('div', 'tiles');
-      list.forEach(function (y) {
-        var a = el('a', 'tile');
-        a.href = 'year.html?y=' + y.year;
-        a.appendChild(el('span', 'y', String(y.year)));
-        if (y.entries.length) {
-          a.appendChild(el('span', 'w', y.entries[0].name));
-        } else {
-          a.classList.add('pending');
-          a.appendChild(el('span', 'w', 'Chưa có kết quả'));
-        }
-        grid.appendChild(a);
-      });
-      sec.appendChild(grid);
-      app.appendChild(sec);
-    });
+    app.appendChild(grid);
   }
 
-  /* ---------- Trang năm ---------- */
+  /* ---------- Year page ---------- */
   function statBox(value, label, hint) {
     var b = el('div', 'stat');
     b.appendChild(el('b', null, fmt(value)));
     b.appendChild(el('span', null, label));
-    b.appendChild(el('small', null, hint));
+    b.appendChild(el('small', null, '(' + hint + ')'));
     return b;
   }
 
@@ -138,25 +124,25 @@
     var p = el('div', 'panel');
     p.id = 'stats-panel';
 
+    var multiClub = stats.clubs.indexOf(' and ') !== -1;
     var s = el('p', 'season');
-    s.textContent = 'Mùa giải (season: một mùa bóng, thường kéo dài từ tháng 8 đến tháng 5 năm sau) ' +
-      stats.season + ' · Câu lạc bộ: ' + stats.clubs;
+    s.textContent = 'Season (a football year, running from about August to May): ' + stats.season +
+      ' · ' + (multiClub ? 'Clubs: ' : 'Club: ') + stats.clubs;
     p.appendChild(s);
 
-    p.appendChild(el('h3', null, 'Tổng cộng cả mùa (cộng mọi giải đấu)'));
+    p.appendChild(el('h3', null, 'Season total (all competitions added together)'));
     var g = el('div', 'statgrid');
     var t = stats.total;
-    g.appendChild(statBox(t.apps, 'Số trận', 'appearances: số lần ra sân'));
-    g.appendChild(statBox(t.goals, 'Bàn thắng', 'goals: số lần ghi bàn'));
-    g.appendChild(statBox(t.assists, 'Kiến tạo', 'assists: đường chuyền dẫn thẳng đến bàn thắng'));
-    g.appendChild(statBox(t.yellow, 'Thẻ vàng', 'yellow cards: thẻ cảnh cáo'));
-    g.appendChild(statBox(t.red, 'Thẻ đỏ', 'red cards: thẻ truất quyền thi đấu'));
-    g.appendChild(statBox(t.minutes, 'Phút thi đấu', 'minutes: tổng số phút có mặt trên sân'));
+    g.appendChild(statBox(t.apps, 'Appearances', 'matches played'));
+    g.appendChild(statBox(t.goals, 'Goals', 'times he scored'));
+    g.appendChild(statBox(t.assists, 'Assists', 'passes that directly set up a goal'));
+    g.appendChild(statBox(t.yellow, 'Yellow cards', 'official warnings'));
+    g.appendChild(statBox(t.red, 'Red cards', 'sent off the pitch'));
+    g.appendChild(statBox(t.minutes, 'Minutes', 'time spent on the pitch'));
     p.appendChild(g);
 
-    p.appendChild(el('h3', null, 'Chi tiết từng giải đấu'));
+    p.appendChild(el('h3', null, 'Breakdown by competition'));
     var cg = el('div', 'comps');
-    var multiClub = stats.clubs.indexOf(' và ') !== -1;
     stats.comps.forEach(function (c) {
       var info = COMP[c.name] || [c.name, null];
       var card = el('div', 'comp');
@@ -164,12 +150,12 @@
       if (info[1]) card.appendChild(el('span', 'cd', '(' + info[1] + ')'));
       if (multiClub) card.appendChild(el('span', 'cl', c.club));
       var chips = el('div', 'chips');
-      chips.appendChild(chip('trận', c.apps));
-      chips.appendChild(chip('bàn', c.goals));
-      chips.appendChild(chip('kiến tạo', c.assists));
-      chips.appendChild(chip('thẻ vàng', c.yellow));
-      chips.appendChild(chip('thẻ đỏ', c.red));
-      chips.appendChild(chip('phút', c.minutes));
+      chips.appendChild(chip('matches', c.apps));
+      chips.appendChild(chip('goals', c.goals));
+      chips.appendChild(chip('assists', c.assists));
+      chips.appendChild(chip('yellow', c.yellow));
+      chips.appendChild(chip('red', c.red));
+      chips.appendChild(chip('min', c.minutes));
       card.appendChild(chips);
       cg.appendChild(card);
     });
@@ -177,8 +163,8 @@
 
     if (stats.source) {
       var src = el('p', 'source');
-      src.appendChild(document.createTextNode('Nguồn số liệu: '));
-      var a = el('a', null, 'Transfermarkt (trang dữ liệu bóng đá)');
+      src.appendChild(document.createTextNode('Stats source: '));
+      var a = el('a', null, 'Transfermarkt (a football data website)');
       a.href = stats.source;
       a.target = '_blank';
       a.rel = 'noopener';
@@ -202,12 +188,12 @@
     var who = el('span', 'who');
     who.appendChild(el('span', 'name', e.name));
     who.appendChild(el('span', 'meta', metaText(e)));
-    if (stats) who.appendChild(el('span', 'hint', 'Top 1 (hạng nhất) · bấm để gập hoặc mở số liệu'));
+    if (stats) who.appendChild(el('span', 'hint', 'Rank 1 (the winner) · click to collapse or expand the stats'));
     inner.appendChild(who);
 
     var sc = el('span', 'score');
-    sc.appendChild(el('b', null, e.score + (e.unit === 'percent' ? '' : '')));
-    sc.appendChild(el('span', null, e.unit === 'percent' ? 'phiếu bầu' : 'điểm'));
+    sc.appendChild(el('b', null, e.score));
+    sc.appendChild(el('span', null, unitText(e)));
     inner.appendChild(sc);
 
     if (stats) inner.appendChild(el('span', 'chev', '▾'));
@@ -230,7 +216,7 @@
     var n = el('span', 'n', String(e.rank));
     if (e.tie) {
       n.textContent = e.rank + '=';
-      n.appendChild(el('small', null, 'đồng hạng'));
+      n.appendChild(el('small', null, 'tied'));
     }
     li.appendChild(n);
 
@@ -241,7 +227,7 @@
 
     var sc = el('span', 'score');
     sc.appendChild(el('b', null, e.score));
-    sc.appendChild(el('span', null, e.unit === 'percent' ? 'phiếu bầu' : 'điểm'));
+    sc.appendChild(el('span', null, unitText(e)));
     li.appendChild(sc);
     return li;
   }
@@ -254,10 +240,10 @@
     D.years.forEach(function (y, i) { if (y.year === wanted) idx = i; });
 
     if (idx === -1) {
-      document.title = 'Không tìm thấy năm này';
+      document.title = 'Year not found';
       var miss = el('div', 'empty');
-      miss.appendChild(document.createTextNode('Không có dữ liệu cho năm này. '));
-      var back = el('a', null, 'Về trang chủ');
+      miss.appendChild(document.createTextNode('There is no data for this year. '));
+      var back = el('a', null, 'Back to the home page');
       back.href = 'index.html';
       miss.appendChild(back);
       app.appendChild(miss);
@@ -265,9 +251,9 @@
     }
 
     var y = D.years[idx];
-    document.title = y.year + ' · Cầu thủ nam xuất sắc nhất năm của FIFA';
+    document.title = y.year + " · FIFA Men's Player of the Year";
 
-    // Chuyển năm trước / sau
+    // Previous / next year
     function pageLink(target, label) {
       if (!target) return el('span', null, label);
       var a = el('a', null, label);
@@ -278,13 +264,13 @@
     pager.appendChild(pageLink(D.years[idx + 1], idx < D.years.length - 1 ? D.years[idx + 1].year + ' →' : '→'));
 
     var head = el('header', 'yhead');
-    head.appendChild(el('p', 'eyebrow', 'FIFA (Liên đoàn bóng đá thế giới)'));
+    head.appendChild(el('p', 'eyebrow', 'FIFA (the international governing body of football)'));
     head.appendChild(el('h1', null, String(y.year)));
     head.appendChild(el('p', null, y.award));
     app.appendChild(head);
 
     if (!y.entries.length) {
-      app.appendChild(el('div', 'empty', y.pending || 'Chưa có kết quả.'));
+      app.appendChild(el('div', 'empty', y.pending || 'No result yet.'));
       return;
     }
 
@@ -292,7 +278,7 @@
 
     if (y.entries.length > 1) {
       var last = y.entries.length;
-      app.appendChild(el('h2', 'section-title', 'Từ hạng 2 đến hạng ' + y.entries[last - 1].rank));
+      app.appendChild(el('h2', 'section-title', 'Ranks 2 to ' + y.entries[last - 1].rank));
       var ul = el('ul', 'ranks');
       y.entries.slice(1).forEach(function (e) { ul.appendChild(buildRow(e)); });
       app.appendChild(ul);

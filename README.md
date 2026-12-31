@@ -10,7 +10,7 @@ Mỗi tài liệu là một file `.sdoc` (JSON giữ đủ định dạng) trong
 
 ## Lấy APK
 
-Tab Actions → Build APK → lần chạy mới nhất có dấu ✅ → Artifacts → `soan-thao-apk`.
+Tải thẳng bản mới nhất: https://github.com/hoangphong17349/test/releases/download/apk/soan-thao.apk
 
 ## Khóa ký: KHÔNG tạo lại
 

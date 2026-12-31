@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -25,3 +27,11 @@ jobs:
         with:
           name: soan-thao-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      # Link tải cố định: releases/download/apk/soan-thao.apk
+      - if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk soan-thao.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --target "$GITHUB_SHA" --title "APK mới nhất" --notes "Bản build mới nhất từ nhánh main."
+          gh release upload apk soan-thao.apk --clobber

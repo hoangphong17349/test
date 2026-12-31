@@ -14,7 +14,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Chưa đặt tên'), 'Ghi chú');
     await tester.tap(find.byIcon(Icons.horizontal_rule));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
     expect(find.text('Ghi chú'), findsOneWidget);

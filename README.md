@@ -2,7 +2,7 @@
 
 App soạn thảo văn bản cơ bản (Flutter, Android).
 
-**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang.
+**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang, công thức toán LaTeX (chạm vào công thức để sửa).
 
 ## Lấy APK
 

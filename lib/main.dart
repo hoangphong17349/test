@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -243,6 +244,17 @@ class _EditorPageState extends State<EditorPage> {
         index + 1, 0, '\n', TextSelection.collapsed(offset: index + 2));
   }
 
+  Future<void> _insertFormula() async {
+    final selection = _controller.selection;
+    final tex = await showFormulaDialog(context);
+    if (tex == null || !mounted) return;
+    _controller.replaceText(
+        selection.start,
+        selection.end - selection.start,
+        BlockEmbed('latex', tex),
+        TextSelection.collapsed(offset: selection.start + 1));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -270,7 +282,7 @@ class _EditorPageState extends State<EditorPage> {
                   expands: true,
                   padding: EdgeInsets.all(16),
                   placeholder: 'Bắt đầu nhập...',
-                  embedBuilders: [DividerBuilder()],
+                  embedBuilders: [DividerBuilder(), LatexBuilder()],
                 ),
               ),
             ),
@@ -302,6 +314,11 @@ class _EditorPageState extends State<EditorPage> {
                     tooltip: 'Đường kẻ ngang',
                     onPressed: _insertDivider,
                   ),
+                  QuillToolbarCustomButtonOptions(
+                    icon: const Icon(Icons.functions),
+                    tooltip: 'Công thức LaTeX',
+                    onPressed: _insertFormula,
+                  ),
                 ],
               ),
             ),
@@ -321,4 +338,111 @@ class DividerBuilder extends EmbedBuilder {
   @override
   Widget build(BuildContext context, EmbedContext embedContext) =>
       const Divider(thickness: 1);
+}
+
+Widget formulaView(String tex, {TextStyle? style}) => Math.tex(
+      tex,
+      textStyle: style,
+      onErrorFallback: (_) => Text('Công thức chưa đúng: $tex',
+          style: const TextStyle(color: Colors.red)),
+    );
+
+/// Trả về công thức người dùng nhập, hoặc null nếu hủy hay để trống.
+Future<String?> showFormulaDialog(BuildContext context,
+    [String initial = '']) async {
+  final result = await showDialog<String>(
+    context: context,
+    builder: (_) => FormulaDialog(initial: initial),
+  );
+  // Bỏ dấu $ nếu người dùng dán cả vào.
+  final tex = result?.replaceAll(RegExp(r'^[\s$]+|[\s$]+$'), '');
+  return tex == null || tex.isEmpty ? null : tex;
+}
+
+class FormulaDialog extends StatefulWidget {
+  const FormulaDialog({super.key, required this.initial});
+
+  final String initial;
+
+  @override
+  State<FormulaDialog> createState() => _FormulaDialogState();
+}
+
+class _FormulaDialogState extends State<FormulaDialog> {
+  late final _input = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Công thức LaTeX'),
+      scrollable: true,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _input,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            maxLines: null,
+            decoration: const InputDecoration(hintText: r'\frac{a}{b}'),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: formulaView(_input.text),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _input.text),
+          child: const Text('Chèn'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Công thức nằm cùng dòng với chữ, chạm vào để sửa.
+class LatexBuilder extends EmbedBuilder {
+  const LatexBuilder();
+
+  @override
+  String get key => 'latex';
+
+  @override
+  bool get expanded => false;
+
+  @override
+  Widget build(BuildContext context, EmbedContext embedContext) {
+    final tex = embedContext.node.value.data as String;
+    return GestureDetector(
+      onTap: () async {
+        final offset = embedContext.node.documentOffset;
+        final updated = await showFormulaDialog(context, tex);
+        if (updated == null) return;
+        embedContext.controller.replaceText(
+            offset,
+            1,
+            BlockEmbed('latex', updated),
+            TextSelection.collapsed(offset: offset + 1));
+      },
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: formulaView(tex, style: embedContext.textStyle),
+      ),
+    );
+  }
 }

@@ -13,6 +13,7 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=android --project-name soan_thao .
+      - run: python3 native/patch.py
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test

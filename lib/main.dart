@@ -7,6 +7,7 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'drive_sync.dart';
 import 'fast_scroll.dart';
 
 void main() => runApp(const EditorApp());
@@ -111,8 +112,14 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _store.load().then((docs) {
       if (mounted) setState(() => _docs = docs);
+      for (final doc in docs) {
+        _send(doc);
+      }
     });
   }
+
+  Future<void> _send(Doc doc) =>
+      sendToDrive(doc.id, doc.title, doc.toDocument().toDelta().toJson());
 
   Future<void> _open(Doc doc) async {
     await Navigator.push(
@@ -121,6 +128,7 @@ class _HomePageState extends State<HomePage> {
         builder: (_) => EditorPage(doc: doc, onChanged: () => _store.save(_docs!)),
       ),
     );
+    await _send(doc);
     if (mounted) setState(() {});
   }
 
@@ -208,6 +216,7 @@ class _EditorPageState extends State<EditorPage> {
   final _scroll = ScrollController();
   final _focus = FocusNode();
   final _editorKey = GlobalKey<EditorState>();
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -215,6 +224,10 @@ class _EditorPageState extends State<EditorPage> {
     _controller = QuillController(
       document: widget.doc.toDocument(),
       selection: const TextSelection.collapsed(offset: 0),
+    );
+    _lifecycle = AppLifecycleListener(
+      onPause: () => sendToDrive(widget.doc.id, widget.doc.title,
+          _controller.document.toDelta().toJson()),
     );
     _controller.document.changes.listen((_) {
       final document = _controller.document;
@@ -227,6 +240,7 @@ class _EditorPageState extends State<EditorPage> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _controller.dispose();
     _scroll.dispose();
     _focus.dispose();

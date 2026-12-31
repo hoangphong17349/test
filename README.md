@@ -1,0 +1,21 @@
+# Soạn thảo
+
+App soạn thảo văn bản cơ bản (Flutter, Android).
+
+**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang.
+
+## Lấy APK
+
+Tab Actions → Build APK → lần chạy mới nhất có dấu ✅ → Artifacts → `soan-thao-apk`.
+
+## Khóa ký: KHÔNG tạo lại
+
+`signing/debug.keystore` là khóa cố định. **Không tạo mới, thay hay xóa**, nếu không sẽ không cài đè được và người dùng phải gỡ app (mất tài liệu).
+
+Khóa này công khai, chỉ để test. Trước khi phát hành thật, đổi sang khóa bí mật (GitHub Secrets).
+
+## Cấu trúc
+
+- `lib/main.dart`: code của app
+- `test/`: bài kiểm thử
+- `.github/workflows/build.yml`: build APK

@@ -69,6 +69,33 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'Toán'), findsOneWidget);
   });
 
+  testWidgets('chỉ hiện file gần đây, vẫn mở được file cũ từ Drive',
+      (tester) async {
+    for (final n in ['A', 'B']) {
+      files['$n.sdoc'] =
+          jsonEncode({'title': n, 'body': '', 'content': null});
+    }
+    SharedPreferences.setMockInitialValues({
+      'recent': ['A.sdoc']
+    });
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsNothing);
+
+    launchFile = 'B.sdoc';
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorPage), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    // File vừa mở lên đầu danh sách.
+    expect(tester.getTopLeft(find.text('B')).dy,
+        lessThan(tester.getTopLeft(find.text('A')).dy));
+  });
+
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {
     SharedPreferences.setMockInitialValues({
       'docs': jsonEncode([

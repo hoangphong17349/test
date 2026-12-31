@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const folderChannel = MethodChannel('folder');
 const extension = '.sdoc';
+const maxRecent = 10;
 
 class Doc {
   Doc({this.file, this.title = '', this.body = '', this.content});
@@ -81,30 +82,55 @@ class DocStore {
   Future<List<Map<dynamic, dynamic>>> _list() async =>
       (await folderChannel.invokeListMethod<Map<dynamic, dynamic>>('list'))!;
 
-  /// Mới sửa xếp trước. File hỏng được bỏ qua và giữ nguyên.
+  /// Tên các file mở gần đây, mới nhất trước. Null nếu chưa từng ghi.
+  Future<List<String>?> _recent() async =>
+      (await SharedPreferences.getInstance()).getStringList('recent');
+
+  Future<void> _saveRecent(List<String> names) async =>
+      (await SharedPreferences.getInstance())
+          .setStringList('recent', names.take(maxRecent).toList());
+
+  /// Đưa file lên đầu danh sách gần đây.
+  Future<void> remember(String name) async => _saveRecent([
+        name,
+        ...?(await _recent())?.where((n) => n != name),
+      ]);
+
+  /// Đọc một file. File hỏng trả về null và được giữ nguyên.
+  Future<Doc?> open(String name) async {
+    try {
+      final text =
+          await folderChannel.invokeMethod<String>('read', {'name': name});
+      final doc = Doc.fromJson(jsonDecode(text!) as Map<String, dynamic>,
+          file: name);
+      // Đổi tên file ở Drive thì tiêu đề đổi theo.
+      final base = _strip(name);
+      if (base != _strip('${fileBase(doc.title)}$extension')) {
+        doc.title = base;
+      }
+      return doc;
+    } catch (_) {
+      onError?.call('Không đọc được $name');
+      return null;
+    }
+  }
+
+  /// Chỉ các file mở gần đây. File đã xóa hoặc đổi tên thì không hiện.
   Future<List<Doc>> load() async {
     await flush();
     final files = await _list()
       ..sort((a, b) => (b['modified'] as int).compareTo(a['modified'] as int));
-    final docs = <Doc>[];
-    for (final f in files) {
-      final name = f['name'] as String;
-      try {
-        final text = await folderChannel
-            .invokeMethod<String>('read', {'name': name});
-        final doc = Doc.fromJson(jsonDecode(text!) as Map<String, dynamic>,
-            file: name);
-        // Đổi tên file ở Drive thì tiêu đề đổi theo.
-        final base = _strip(name);
-        if (base != _strip('${fileBase(doc.title)}$extension')) {
-          doc.title = base;
-        }
-        docs.add(doc);
-      } catch (_) {
-        onError?.call('Không đọc được $name');
-      }
+    final names = [for (final f in files) f['name'] as String];
+    var recent = await _recent();
+    if (recent == null) {
+      // Lần đầu: lấy các file mới sửa nhất.
+      recent = names.take(maxRecent).toList();
+      await _saveRecent(recent);
     }
-    return docs;
+    return [
+      for (final name in recent)
+        if (names.contains(name)) await open(name),
+    ].nonNulls.toList();
   }
 
   /// Ghi sau một nhịp ngắn để không ghi theo từng phím gõ.
@@ -152,6 +178,11 @@ class DocStore {
       if (current != null && current != target) {
         await folderChannel
             .invokeMethod('rename', {'name': current, 'to': target});
+        final recent = await _recent();
+        if (recent != null) {
+          await _saveRecent(
+              [for (final n in recent) n == current ? target : n]);
+        }
       }
     }
     doc.file = target;
@@ -180,7 +211,9 @@ class DocStore {
       return; // dữ liệu hỏng: để nguyên
     }
     while (left.isNotEmpty) {
-      await _write(Doc.fromJson(left.last as Map<String, dynamic>));
+      final doc = Doc.fromJson(left.last as Map<String, dynamic>);
+      await _write(doc);
+      await remember(doc.file!);
       left.removeLast();
       await prefs.setString('docs', jsonEncode(left));
     }

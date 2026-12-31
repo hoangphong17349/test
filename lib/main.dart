@@ -91,12 +91,14 @@ class _HomePageState extends State<HomePage> {
         _needsFolder = false;
       });
       if (launch == null) return;
-      final found = docs.where((d) => d.file == launch);
-      if (found.isEmpty) {
+      // File Drive yêu cầu có thể không nằm trong danh sách gần đây.
+      final found = await _store.open(launch);
+      if (!mounted) return;
+      if (found == null) {
         _messenger.currentState?.showSnackBar(SnackBar(
             content: Text('Không thấy $launch. Hai app cần chọn cùng thư mục.')));
       } else {
-        await _open(found.first);
+        await _open(found);
       }
     } on PlatformException catch (e) {
       // Thư mục bị xóa hoặc mất quyền: cho chọn lại.
@@ -124,7 +126,9 @@ class _HomePageState extends State<HomePage> {
     );
     _editing = false;
     await _store.flush();
-    if (mounted) setState(() {});
+    if (doc.file != null) await _store.remember(doc.file!);
+    final docs = await _store.load();
+    if (mounted) setState(() => _docs = docs);
   }
 
   void _create() {
@@ -168,7 +172,7 @@ class _HomePageState extends State<HomePage> {
     final docs = _docs;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tài liệu'),
+        title: const Text('Gần đây'),
         actions: [
           IconButton(
             icon: const Icon(Icons.folder_open),
@@ -201,7 +205,7 @@ class _HomePageState extends State<HomePage> {
           : docs == null
           ? const Center(child: CircularProgressIndicator())
           : docs.isEmpty
-              ? const Center(child: Text('Bấm + để tạo tài liệu mới'))
+              ? const Center(child: Text('Bấm + để tạo. File cũ hơn mở từ app Drive.'))
               : ListView.builder(
                   itemCount: docs.length,
                   itemBuilder: (context, i) {

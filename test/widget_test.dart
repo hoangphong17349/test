@@ -12,17 +12,37 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Chưa đặt tên'), 'Ghi chú');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Bắt đầu nhập...'), 'Xin chào');
+    await tester.tap(find.byIcon(Icons.horizontal_rule));
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     expect(find.text('Ghi chú'), findsOneWidget);
     final docs = await DocStore().load();
-    expect(docs.single.body, 'Xin chào');
+    expect(docs.single.content.toString(), contains('divider'));
   });
 
   test('dữ liệu hỏng không làm app lỗi', () async {
     SharedPreferences.setMockInitialValues({'docs': 'abc'});
     expect(await DocStore().load(), isEmpty);
+  });
+
+  test('giữ định dạng và đọc được tài liệu bản cũ', () {
+    final old = Doc(id: '1', body: 'Xin chào');
+    expect(old.toDocument().toPlainText(), 'Xin chào\n');
+
+    final rich = Doc.fromJson({
+      'id': '2',
+      'title': '',
+      'body': 'Đậm',
+      'content': [
+        {
+          'insert': 'Đậm',
+          'attributes': {'bold': true}
+        },
+        {'insert': '\n'}
+      ],
+    });
+    expect(rich.toDocument().toDelta().toJson(), rich.content);
   });
 }

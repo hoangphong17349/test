@@ -1,35 +1,35 @@
 package com.example.soan_thao
 
-import android.net.Uri
-import android.os.Bundle
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
 
-/** Gửi bản sao tài liệu sang app Drive. */
 class MainActivity : FlutterActivity() {
+    private var folder: FolderChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "drive_sync")
-            .setMethodCallHandler { call, result ->
-                if (call.method != "save") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
-                }
-                try {
-                    val extras = Bundle().apply {
-                        putString("name", call.argument<String>("name"))
-                        putString("text", call.argument<String>("text"))
-                    }
-                    val reply = contentResolver.call(
-                        Uri.parse("content://com.example.drive.inbox"),
-                        "save", call.argument<String>("id"), extras
-                    )
-                    result.success(reply?.getBoolean("ok") == true)
-                } catch (e: Exception) {
-                    // Chưa cài Drive hoặc máy chặn: bỏ qua, lần sau gửi lại.
-                    result.success(false)
-                }
+        val folder = FolderChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        this.folder = folder
+        folder.channel.setMethodCallHandler { call, result ->
+            if (call.method == "takeLaunchFile") {
+                // Mở lại từ danh sách gần đây thì không mở file cũ nữa.
+                val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+                result.success(if (old) null else intent.getStringExtra("file"))
+                intent.removeExtra("file")
+            } else if (!folder.handle(call, result)) {
+                result.notImplemented()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        folder?.onActivityResult(requestCode, resultCode, data)
     }
 }

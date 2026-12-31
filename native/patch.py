@@ -1,13 +1,6 @@
-"""Chèn phần Android riêng vào dự án do `flutter create` sinh ra."""
+"""Chép phần Android riêng vào dự án do `flutter create` sinh ra."""
 import pathlib
-import shutil
 
-main = pathlib.Path('android/app/src/main')
-shutil.copy('native/MainActivity.kt', main / 'kotlin/com/example/soan_thao/MainActivity.kt')
-
-manifest = main / 'AndroidManifest.xml'
-text = manifest.read_text()
-assert '<queries>' in text
-manifest.write_text(text.replace(
-    '<queries>',
-    '<queries>\n        <provider android:authorities="com.example.drive.inbox" />', 1))
+out = pathlib.Path('android/app/src/main/kotlin/com/example/soan_thao')
+for f in pathlib.Path('native').glob('*.kt'):
+    (out / f.name).write_text(f.read_text().replace('package PACKAGE', 'package com.example.soan_thao'))

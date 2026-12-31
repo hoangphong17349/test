@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soan_thao/fast_scroll.dart';
 import 'package:soan_thao/main.dart';
 
+import 'fake_folder.dart';
+
 List<Map<String, dynamic>> chapters({required bool headings}) => [
       for (var c = 1; c <= 3; c++) ...[
         {'insert': 'Chương $c'},
@@ -20,11 +22,9 @@ List<Map<String, dynamic>> chapters({required bool headings}) => [
 
 Future<ScrollPosition> openAndScroll(
     WidgetTester tester, List<Map<String, dynamic>> content) async {
-  SharedPreferences.setMockInitialValues({
-    'docs': jsonEncode([
-      {'id': '1', 'title': 'Dài', 'body': '', 'content': content}
-    ])
-  });
+  SharedPreferences.setMockInitialValues({});
+  fakeFolder()['Dài.sdoc'] =
+      jsonEncode({'title': 'Dài', 'body': '', 'content': content});
   await tester.pumpWidget(const EditorApp());
   await tester.pumpAndSettle();
   await tester.tap(find.text('Dài'));

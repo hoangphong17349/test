@@ -1,0 +1,189 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const folderChannel = MethodChannel('folder');
+const extension = '.sdoc';
+
+class Doc {
+  Doc({this.file, this.title = '', this.body = '', this.content});
+
+  factory Doc.fromJson(Map<String, dynamic> json, {String? file}) => Doc(
+        file: file,
+        title: json['title'] as String,
+        body: json['body'] as String,
+        content: json['content'] as List<dynamic>?,
+      );
+
+  /// Tên file trong thư mục chung, null nếu chưa ghi lần nào.
+  String? file;
+  String title;
+
+  /// Chữ thuần, dùng để xem trước ở danh sách.
+  String body;
+
+  /// Nội dung kèm định dạng (Delta của Quill). Bản cũ chưa có trường này.
+  List<dynamic>? content;
+
+  String get displayTitle => title.trim().isEmpty ? 'Chưa đặt tên' : title;
+
+  Document toDocument() {
+    final ops = content ??
+        [
+          {'insert': '$body\n'}
+        ];
+    try {
+      return Document.fromJson(ops);
+    } catch (_) {
+      return Document()..insert(0, body);
+    }
+  }
+
+  Map<String, dynamic> toJson() =>
+      {'title': title, 'body': body, 'content': content};
+}
+
+/// Tên file (không đuôi) ứng với một tiêu đề.
+String fileBase(String title) {
+  var name = title
+      .replaceAll(RegExp(r'[/\\:*?"<>|\x00-\x1f]'), ' ')
+      .trim()
+      .replaceFirst(RegExp(r'^\.+'), '');
+  if (name.length > 60) name = name.substring(0, 60).trim();
+  return name.isEmpty ? 'Chưa đặt tên' : name;
+}
+
+String _strip(String file) => file
+    .substring(0, file.length - extension.length)
+    .replaceFirst(RegExp(r' \(\d+\)$'), '');
+
+/// Mỗi tài liệu là một file .sdoc trong thư mục người dùng chọn.
+class DocStore {
+  DocStore({this.onError});
+
+  final void Function(String message)? onError;
+  final _dirty = <Doc>{};
+  Timer? _timer;
+  Future<void> _queue = Future.value();
+
+  Future<bool> hasFolder() async =>
+      await folderChannel.invokeMethod<bool>('hasFolder') ?? false;
+
+  Future<bool> pickFolder() async =>
+      await folderChannel.invokeMethod<bool>('pickFolder') ?? false;
+
+  Future<String?> takeLaunchFile() =>
+      folderChannel.invokeMethod<String>('takeLaunchFile');
+
+  Future<List<Map<dynamic, dynamic>>> _list() async =>
+      (await folderChannel.invokeListMethod<Map<dynamic, dynamic>>('list'))!;
+
+  /// Mới sửa xếp trước. File hỏng được bỏ qua và giữ nguyên.
+  Future<List<Doc>> load() async {
+    await flush();
+    final files = await _list()
+      ..sort((a, b) => (b['modified'] as int).compareTo(a['modified'] as int));
+    final docs = <Doc>[];
+    for (final f in files) {
+      final name = f['name'] as String;
+      try {
+        final text = await folderChannel
+            .invokeMethod<String>('read', {'name': name});
+        final doc = Doc.fromJson(jsonDecode(text!) as Map<String, dynamic>,
+            file: name);
+        // Đổi tên file ở Drive thì tiêu đề đổi theo.
+        final base = _strip(name);
+        if (base != _strip('${fileBase(doc.title)}$extension')) {
+          doc.title = base;
+        }
+        docs.add(doc);
+      } catch (_) {
+        onError?.call('Không đọc được $name');
+      }
+    }
+    return docs;
+  }
+
+  /// Ghi sau một nhịp ngắn để không ghi theo từng phím gõ.
+  void schedule(Doc doc) {
+    _dirty.add(doc);
+    _timer?.cancel();
+    _timer = Timer(const Duration(milliseconds: 600), flush);
+  }
+
+  /// Ghi ngay mọi thay đổi còn chờ.
+  Future<void> flush() {
+    _timer?.cancel();
+    return _queue = _queue.then((_) async {
+      for (final doc in _dirty.toList()) {
+        _dirty.remove(doc);
+        try {
+          await _write(doc);
+        } on PlatformException catch (e) {
+          _dirty.add(doc); // thử lại ở lần ghi sau
+          onError?.call('Chưa lưu được: ${e.message}');
+        }
+      }
+    });
+  }
+
+  Future<void> _write(Doc doc) async {
+    final taken = {
+      for (final f in await _list()) (f['name'] as String).toLowerCase()
+    };
+    final base = fileBase(doc.title);
+    var current = doc.file;
+    // File đã bị xóa hay đổi tên ở nơi khác thì tạo file mới.
+    if (current != null && !taken.contains(current.toLowerCase())) {
+      current = null;
+    }
+    var target = current;
+    if (current == null || _strip(current) != _strip('$base$extension')) {
+      target = '$base$extension';
+      for (var i = 1;
+          taken.contains(target!.toLowerCase()) &&
+              target.toLowerCase() != current?.toLowerCase();
+          i++) {
+        target = '$base ($i)$extension';
+      }
+      if (current != null && current != target) {
+        await folderChannel
+            .invokeMethod('rename', {'name': current, 'to': target});
+      }
+    }
+    doc.file = target;
+    await folderChannel.invokeMethod(
+        'write', {'name': target, 'text': jsonEncode(doc.toJson())});
+  }
+
+  Future<void> delete(Doc doc) async {
+    _dirty.remove(doc);
+    await _queue;
+    if (doc.file != null) {
+      await folderChannel.invokeMethod('delete', {'name': doc.file});
+    }
+  }
+
+  /// Chuyển tài liệu của bản cũ (lưu trong app) sang thư mục chung.
+  /// Chỉ bỏ bản cũ của tài liệu nào đã ghi xong.
+  Future<void> migrate() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('docs');
+    if (raw == null) return;
+    final List<dynamic> left;
+    try {
+      left = jsonDecode(raw) as List;
+    } catch (_) {
+      return; // dữ liệu hỏng: để nguyên
+    }
+    while (left.isNotEmpty) {
+      await _write(Doc.fromJson(left.last as Map<String, dynamic>));
+      left.removeLast();
+      await prefs.setString('docs', jsonEncode(left));
+    }
+    await prefs.remove('docs');
+  }
+}

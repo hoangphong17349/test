@@ -1,78 +1,18 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_quill/flutter_quill.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'drive_sync.dart';
+import 'doc_store.dart';
 import 'fast_scroll.dart';
 
+export 'doc_store.dart';
+
+final _messenger = GlobalKey<ScaffoldMessengerState>();
+
 void main() => runApp(const EditorApp());
-
-class Doc {
-  Doc({required this.id, this.title = '', this.body = '', this.content});
-
-  factory Doc.fromJson(Map<String, dynamic> json) => Doc(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        body: json['body'] as String,
-        content: json['content'] as List<dynamic>?,
-      );
-
-  final String id;
-  String title;
-
-  /// Chữ thuần, dùng để xem trước ở danh sách.
-  String body;
-
-  /// Nội dung kèm định dạng (Delta của Quill). Bản cũ chưa có trường này.
-  List<dynamic>? content;
-
-  String get displayTitle => title.trim().isEmpty ? 'Chưa đặt tên' : title;
-
-  Document toDocument() {
-    final ops = content ??
-        [
-          {'insert': '$body\n'}
-        ];
-    try {
-      return Document.fromJson(ops);
-    } catch (_) {
-      return Document()..insert(0, body);
-    }
-  }
-
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'title': title, 'body': body, 'content': content};
-}
-
-class DocStore {
-  static const _key = 'docs';
-
-  Future<List<Doc>> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
-    if (raw == null) return [];
-    try {
-      return (jsonDecode(raw) as List)
-          .map((e) => Doc.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
-      // Dữ liệu hỏng: giữ một bản sao để không bị ghi đè mất.
-      await prefs.setString('${_key}_backup', raw);
-      return [];
-    }
-  }
-
-  Future<void> save(List<Doc> docs) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-        _key, jsonEncode(docs.map((d) => d.toJson()).toList()));
-  }
-}
 
 class EditorApp extends StatelessWidget {
   const EditorApp({super.key});
@@ -81,6 +21,7 @@ class EditorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Soạn thảo',
+      scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.blue),
       locale: const Locale('vi'),
@@ -104,38 +45,92 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final _store = DocStore();
+  final _store = DocStore(
+    onError: (m) => _messenger.currentState
+        ?.showSnackBar(SnackBar(content: Text(m))),
+  );
+  late final AppLifecycleListener _lifecycle;
   List<Doc>? _docs;
+  bool _needsFolder = false;
+  bool _editing = false;
 
   @override
   void initState() {
     super.initState();
-    _store.load().then((docs) {
-      if (mounted) setState(() => _docs = docs);
-      for (final doc in docs) {
-        _send(doc);
-      }
-    });
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _refresh();
   }
 
-  Future<void> _send(Doc doc) =>
-      sendToDrive(doc.id, doc.title, doc.toDocument().toDelta().toJson());
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Tải lại danh sách và mở file mà Drive yêu cầu (nếu có).
+  Future<void> _refresh() async {
+    try {
+      if (!await _store.hasFolder()) {
+        if (mounted) setState(() => _needsFolder = true);
+        return;
+      }
+      final launch = await _store.takeLaunchFile();
+      if (!mounted) return;
+      // Đang soạn mà không có file mới cần mở thì để yên.
+      if (_editing && launch == null) return;
+      if (_editing) {
+        await _store.flush();
+        if (!mounted) return;
+        Navigator.popUntil(context, (route) => route.isFirst);
+      }
+      await _store.migrate();
+      final docs = await _store.load();
+      if (!mounted) return;
+      setState(() {
+        _docs = docs;
+        _needsFolder = false;
+      });
+      if (launch == null) return;
+      final found = docs.where((d) => d.file == launch);
+      if (found.isEmpty) {
+        _messenger.currentState?.showSnackBar(SnackBar(
+            content: Text('Không thấy $launch. Hai app cần chọn cùng thư mục.')));
+      } else {
+        await _open(found.first);
+      }
+    } on PlatformException catch (e) {
+      // Thư mục bị xóa hoặc mất quyền: cho chọn lại.
+      if (mounted) setState(() => _needsFolder = true);
+      _messenger.currentState
+          ?.showSnackBar(SnackBar(content: Text('Lỗi thư mục: ${e.message}')));
+    }
+  }
+
+  Future<void> _pickFolder() async {
+    if (await _store.pickFolder()) await _refresh();
+  }
 
   Future<void> _open(Doc doc) async {
+    _editing = true;
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => EditorPage(doc: doc, onChanged: () => _store.save(_docs!)),
+        builder: (_) => EditorPage(
+          doc: doc,
+          onChanged: () => _store.schedule(doc),
+          onPause: _store.flush,
+        ),
       ),
     );
-    await _send(doc);
+    _editing = false;
+    await _store.flush();
     if (mounted) setState(() {});
   }
 
   void _create() {
-    final doc = Doc(id: DateTime.now().microsecondsSinceEpoch.toString());
+    final doc = Doc();
     _docs!.insert(0, doc);
-    _store.save(_docs!);
+    _store.schedule(doc);
     _open(doc);
   }
 
@@ -158,16 +153,52 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     if (ok != true || !mounted) return;
-    setState(() => _docs!.remove(doc));
-    await _store.save(_docs!);
+    try {
+      await _store.delete(doc);
+    } on PlatformException catch (e) {
+      _messenger.currentState
+          ?.showSnackBar(SnackBar(content: Text('Không xóa được: ${e.message}')));
+      return;
+    }
+    if (mounted) setState(() => _docs!.remove(doc));
   }
 
   @override
   Widget build(BuildContext context) {
     final docs = _docs;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tài liệu')),
-      body: docs == null
+      appBar: AppBar(
+        title: const Text('Tài liệu'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.folder_open),
+            tooltip: 'Đổi thư mục lưu',
+            onPressed: _pickFolder,
+          ),
+        ],
+      ),
+      body: _needsFolder
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Chọn thư mục để lưu tài liệu, ví dụ Documents/SoanThao.\n'
+                      'Trong app Drive hãy chọn đúng thư mục này.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _pickFolder,
+                      child: const Text('Chọn thư mục'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : docs == null
           ? const Center(child: CircularProgressIndicator())
           : docs.isEmpty
               ? const Center(child: Text('Bấm + để tạo tài liệu mới'))
@@ -191,7 +222,7 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 ),
-      floatingActionButton: docs == null
+      floatingActionButton: docs == null || _needsFolder
           ? null
           : FloatingActionButton(
               onPressed: _create,
@@ -202,10 +233,16 @@ class _HomePageState extends State<HomePage> {
 }
 
 class EditorPage extends StatefulWidget {
-  const EditorPage({super.key, required this.doc, required this.onChanged});
+  const EditorPage({
+    super.key,
+    required this.doc,
+    required this.onChanged,
+    required this.onPause,
+  });
 
   final Doc doc;
   final VoidCallback onChanged;
+  final VoidCallback onPause;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -225,10 +262,7 @@ class _EditorPageState extends State<EditorPage> {
       document: widget.doc.toDocument(),
       selection: const TextSelection.collapsed(offset: 0),
     );
-    _lifecycle = AppLifecycleListener(
-      onPause: () => sendToDrive(widget.doc.id, widget.doc.title,
-          _controller.document.toDelta().toJson()),
-    );
+    _lifecycle = AppLifecycleListener(onPause: () => widget.onPause());
     _controller.document.changes.listen((_) {
       final document = _controller.document;
       widget.doc.content = document.toDelta().toJson();

@@ -11,8 +11,8 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first, 'Ghi chú');
-    await tester.enterText(find.byType(TextFormField).last, 'Xin chào');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Chưa đặt tên'), 'Ghi chú');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Bắt đầu nhập...'), 'Xin chào');
     await tester.pageBack();
     await tester.pumpAndSettle();
 

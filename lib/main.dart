@@ -1,10 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fast_scroll.dart';
 
 void main() => runApp(const EditorApp());
 
@@ -202,6 +205,9 @@ class EditorPage extends StatefulWidget {
 
 class _EditorPageState extends State<EditorPage> {
   late final QuillController _controller;
+  final _scroll = ScrollController();
+  final _focus = FocusNode();
+  final _editorKey = GlobalKey<EditorState>();
 
   @override
   void initState() {
@@ -222,7 +228,34 @@ class _EditorPageState extends State<EditorPage> {
   @override
   void dispose() {
     _controller.dispose();
+    _scroll.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  /// Các tiêu đề và vị trí cuộn tương ứng.
+  List<ScrollStop> _headingStops() {
+    final editor = _editorKey.currentState?.renderEditor;
+    if (editor == null) return const [];
+    final viewport = RenderAbstractViewport.of(editor);
+    final stops = [
+      for (final h in findHeadings(_controller.document.toDelta().toJson()))
+        ScrollStop(
+          viewport
+              .getOffsetToReveal(editor, 0,
+                  rect: editor
+                      .getLocalRectForCaret(TextPosition(offset: h.offset)))
+              .offset
+              .clamp(0.0, _scroll.position.maxScrollExtent),
+          h.level,
+          h.text,
+        ),
+    ];
+    // Vẫn về được đầu trang nếu có nội dung trước tiêu đề đầu tiên.
+    if (stops.isNotEmpty && stops.first.pixels > 40) {
+      stops.insert(0, const ScrollStop(0, 1, 'Đầu trang'));
+    }
+    return stops;
   }
 
   void _insertDivider() {
@@ -275,14 +308,21 @@ class _EditorPageState extends State<EditorPage> {
         child: Column(
           children: [
             Expanded(
-              child: QuillEditor.basic(
-                controller: _controller,
-                config: const QuillEditorConfig(
-                  autoFocus: true,
-                  expands: true,
-                  padding: EdgeInsets.all(16),
-                  placeholder: 'Bắt đầu nhập...',
-                  embedBuilders: [DividerBuilder(), LatexBuilder()],
+              child: FastScroller(
+                controller: _scroll,
+                stops: _headingStops,
+                child: QuillEditor.basic(
+                  controller: _controller,
+                  scrollController: _scroll,
+                  focusNode: _focus,
+                  config: QuillEditorConfig(
+                    editorKey: _editorKey,
+                    autoFocus: true,
+                    expands: true,
+                    padding: const EdgeInsets.all(16),
+                    placeholder: 'Bắt đầu nhập...',
+                    embedBuilders: const [DividerBuilder(), LatexBuilder()],
+                  ),
                 ),
               ),
             ),

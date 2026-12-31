@@ -2,7 +2,7 @@
 
 App soạn thảo văn bản cơ bản (Flutter, Android).
 
-**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang, công thức toán LaTeX (chạm vào công thức để sửa).
+**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang, công thức toán LaTeX (chạm vào công thức để sửa), thanh kéo nhanh nhảy theo tiêu đề.
 
 ## Lấy APK
 
@@ -17,5 +17,6 @@ Khóa này công khai, chỉ để test. Trước khi phát hành thật, đổi
 ## Cấu trúc
 
 - `lib/main.dart`: code của app
+- `lib/fast_scroll.dart`: thanh kéo nhanh
 - `test/`: bài kiểm thử
 - `.github/workflows/build.yml`: build APK

@@ -8,3 +8,9 @@ for f in pathlib.Path('native').glob('*.kt'):
 
 # Icon app: ghi đè icon mặc định của Flutter.
 shutil.copytree('native/res', 'android/app/src/main/res', dirs_exist_ok=True)
+
+# Tên hiện dưới icon.
+manifest = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+text = manifest.read_text(encoding='utf-8')
+assert 'android:label="soan_thao"' in text
+manifest.write_text(text.replace('android:label="soan_thao"', 'android:label="Soạn thảo"'), encoding='utf-8')

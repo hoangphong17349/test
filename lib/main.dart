@@ -329,6 +329,15 @@ class _EditorPageState extends State<EditorPage> {
         index + 1, 0, '\n', TextSelection.collapsed(offset: index + 2));
   }
 
+  Future<void> _insertNote() async {
+    // Chèn sau vùng đang chọn để không mất chữ.
+    final index = _controller.selection.end;
+    final text = await showNoteDialog(context);
+    if (!mounted || text.trim().isEmpty) return;
+    _controller.replaceText(index, 0, BlockEmbed('note', text.trim()),
+        TextSelection.collapsed(offset: index + 1));
+  }
+
   Future<void> _insertFormula() async {
     final selection = _controller.selection;
     final tex = await showFormulaDialog(context);
@@ -373,7 +382,11 @@ class _EditorPageState extends State<EditorPage> {
                     expands: true,
                     padding: const EdgeInsets.all(16),
                     placeholder: 'Bắt đầu nhập...',
-                    embedBuilders: const [DividerBuilder(), LatexBuilder()],
+                    embedBuilders: const [
+                      DividerBuilder(),
+                      LatexBuilder(),
+                      NoteBuilder(),
+                    ],
                   ),
                 ),
               ),
@@ -388,9 +401,6 @@ class _EditorPageState extends State<EditorPage> {
                 showInlineCode: false,
                 showBackgroundColorButton: false,
                 showClearFormat: false,
-                showListNumbers: false,
-                showListBullets: false,
-                showListCheck: false,
                 showCodeBlock: false,
                 showQuote: false,
                 showIndent: false,
@@ -410,6 +420,11 @@ class _EditorPageState extends State<EditorPage> {
                     icon: const Icon(Icons.functions),
                     tooltip: 'Công thức LaTeX',
                     onPressed: _insertFormula,
+                  ),
+                  QuillToolbarCustomButtonOptions(
+                    icon: const Icon(Icons.note_add_outlined),
+                    tooltip: 'Ghi chú',
+                    onPressed: _insertNote,
                   ),
                 ],
               ),
@@ -534,6 +549,79 @@ class LatexBuilder extends EmbedBuilder {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: formulaView(tex, style: embedContext.textStyle),
+      ),
+    );
+  }
+}
+
+/// Hộp ghi chú. Nhấn ra ngoài là giữ lại nội dung; để trống nghĩa là bỏ.
+Future<String> showNoteDialog(BuildContext context,
+    [String initial = '']) async {
+  var text = initial;
+  await showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      backgroundColor: const Color(0xFFFFF4A3),
+      title: const Text('Ghi chú', style: TextStyle(color: Colors.black87)),
+      content: TextFormField(
+        initialValue: initial,
+        autofocus: true,
+        minLines: 4,
+        maxLines: 8,
+        style: const TextStyle(color: Colors.black87),
+        decoration: const InputDecoration(
+          hintText: 'Nhập thông tin...',
+          hintStyle: TextStyle(color: Colors.black45),
+          border: InputBorder.none,
+        ),
+        onChanged: (v) => text = v,
+      ),
+      actions: [
+        if (initial.isNotEmpty)
+          TextButton(
+            onPressed: () {
+              text = '';
+              Navigator.pop(dialog);
+            },
+            child: const Text('Xóa ghi chú'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: const Text('Xong'),
+        ),
+      ],
+    ),
+  );
+  return text;
+}
+
+/// Ghi chú hiện thành tờ giấy nhỏ trong dòng chữ, chạm để mở.
+class NoteBuilder extends EmbedBuilder {
+  const NoteBuilder();
+
+  @override
+  String get key => 'note';
+
+  @override
+  bool get expanded => false;
+
+  @override
+  Widget build(BuildContext context, EmbedContext embedContext) {
+    final note = embedContext.node.value.data as String;
+    return GestureDetector(
+      onTap: () async {
+        final offset = embedContext.node.documentOffset;
+        final text = (await showNoteDialog(context, note)).trim();
+        if (!context.mounted || text == note) return;
+        embedContext.controller.replaceText(
+            offset,
+            1,
+            text.isEmpty ? '' : BlockEmbed('note', text),
+            TextSelection.collapsed(offset: text.isEmpty ? offset : offset + 1));
+      },
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 2),
+        child: Icon(Icons.sticky_note_2, size: 22, color: Color(0xFFE6B800)),
       ),
     );
   }

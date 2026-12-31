@@ -57,6 +57,49 @@ void main() {
         {'latex': 'x^2'});
   });
 
+  testWidgets('ghi chú: nhấn ra ngoài vẫn giữ, mở lại được và xóa được',
+      (tester) async {
+    await newDoc(tester);
+    await tester.tap(find.byIcon(Icons.note_add_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField)),
+        'nhớ nộp bài');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(read('Chưa đặt tên.sdoc')['content'].first['insert'],
+        {'note': 'nhớ nộp bài'});
+
+    await tester.tap(find.byIcon(Icons.sticky_note_2));
+    await tester.pumpAndSettle();
+    expect(find.text('nhớ nộp bài'), findsOneWidget);
+    await tester.tap(find.text('Xóa ghi chú'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byIcon(Icons.sticky_note_2), findsNothing);
+    expect(read('Chưa đặt tên.sdoc')['content'].toString(),
+        isNot(contains('note')));
+  });
+
+  testWidgets('danh sách chấm, số và checkbox', (tester) async {
+    await newDoc(tester);
+    for (final (icon, value) in [
+      (Icons.format_list_bulleted, 'bullet'),
+      (Icons.format_list_numbered, 'ordered'),
+      (Icons.check_box, 'unchecked'),
+    ]) {
+      await tester.tap(find.byIcon(icon));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      expect(read('Chưa đặt tên.sdoc')['content'].last['attributes']['list'],
+          value);
+    }
+  });
+
   testWidgets('Drive yêu cầu mở file thì mở đúng tài liệu', (tester) async {
     files['Toán.sdoc'] =
         jsonEncode({'title': 'Tên cũ', 'body': 'abc', 'content': null});

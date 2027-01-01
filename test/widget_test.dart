@@ -285,7 +285,7 @@ void main() {
         .renderEditor
         .getLocalRectForCaret(const TextPosition(offset: 2))
         .left;
-    // Chữ trong danh sách thụt 40; bỏ số xong vẫn đứng nguyên chỗ đó.
+    // Chữ trong danh sách thụt 48; bỏ số xong vẫn đứng nguyên chỗ đó.
     final before = caretLeft();
 
     await backspace();
@@ -302,6 +302,44 @@ void main() {
     await backspace();
     expect(controller.document.toPlainText(), 'a\n');
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('chữ trong danh sách cùng kiểu với chữ thường', (tester) async {
+    files['A.sdoc'] = jsonEncode({
+      'title': 'A',
+      'body': '',
+      'content': [
+        {'insert': 'thường\ntrong list'},
+        {
+          'insert': '\n',
+          'attributes': {'list': 'ordered'}
+        },
+      ]
+    });
+    launchFile = 'A.sdoc';
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+
+    TextStyle styleOf(String text) {
+      final rich = tester.widget<RichText>(find.byWidgetPredicate(
+          (w) => w is RichText && w.text.toPlainText() == text));
+      TextStyle? result;
+      void walk(InlineSpan span, TextStyle inherited) {
+        final style = inherited.merge(span.style);
+        if (span is TextSpan) {
+          if (span.text == text) result = style;
+          span.children?.forEach((c) => walk(c, style));
+        }
+      }
+
+      walk(rich.text, const TextStyle());
+      return result!;
+    }
+
+    final normal = styleOf('thường');
+    final listed = styleOf('trong list');
+    expect(listed.color, normal.color);
+    expect(listed.fontFamily, normal.fontFamily);
   });
 
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {

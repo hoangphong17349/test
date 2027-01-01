@@ -442,25 +442,29 @@ class _EditorPageState extends State<EditorPage> {
               child: FastScroller(
                 controller: _scroll,
                 stops: _headingStops,
-                child: QuillEditor.basic(
-                  controller: _controller,
-                  scrollController: _scroll,
-                  focusNode: _focus,
-                  config: QuillEditorConfig(
-                    editorKey: _editorKey,
-                    customStyles: listStyles(context),
-                    // ignore: experimental_member_use
-                    customLeadingBlockBuilder: _listNumbers.build,
-                    autoFocus: true,
-                    expands: true,
-                    padding: const EdgeInsets.all(16),
-                    placeholder: 'Bắt đầu nhập...',
-                    embedBuilders: [
-                      const DividerBuilder(),
-                      const LatexBuilder(),
-                      const NoteBuilder(),
-                      DocLinkBuilder(_follow),
-                    ],
+                // Builder: lấy kiểu chữ bên trong Scaffold. Context bên ngoài
+                // cho chữ đỏ báo lỗi mặc định của Flutter.
+                child: Builder(
+                  builder: (context) => QuillEditor.basic(
+                    controller: _controller,
+                    scrollController: _scroll,
+                    focusNode: _focus,
+                    config: QuillEditorConfig(
+                      editorKey: _editorKey,
+                      customStyles: listStyles(context),
+                      // ignore: experimental_member_use
+                      customLeadingBlockBuilder: _listNumbers.build,
+                      autoFocus: true,
+                      expands: true,
+                      padding: const EdgeInsets.all(16),
+                      placeholder: 'Bắt đầu nhập...',
+                      embedBuilders: [
+                        const DividerBuilder(),
+                        const LatexBuilder(),
+                        const NoteBuilder(),
+                        DocLinkBuilder(_follow),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -147,3 +147,34 @@ class ListNumbers {
     _mark(controller, group.lines, continued ? null : true);
   }
 }
+
+/// Xóa lùi ở đầu dòng danh sách: nấc 1 bỏ số (hoặc chấm, ô tick) nhưng dòng
+/// vẫn thụt vào; nấc 2 bỏ thụt, thoát hẳn danh sách.
+/// Trả về false khi đã tự xử lý, để trình soạn thảo không nối lên dòng trên.
+bool handleListBackspace(
+    QuillController controller, int index, int len, Object? data) {
+  final selection = controller.selection;
+  if (len != 1 ||
+      data != '' ||
+      !selection.isCollapsed ||
+      selection.start != index + 1 ||
+      controller.document.toPlainText()[index] != '\n') {
+    return true;
+  }
+  final line = controller.document.queryChild(index + 1).node;
+  if (line is! Line) return true;
+  final newline = line.documentOffset + line.length - 1;
+  final attributes = line.style.attributes;
+  final indented = attributes.containsKey(Attribute.indent.key);
+  if (attributes.containsKey(Attribute.list.key)) {
+    controller.formatText(
+        newline, 1, Attribute.clone(Attribute.list, null));
+    if (!indented) controller.formatText(newline, 1, Attribute.indentL1);
+  } else if (indented) {
+    controller.formatText(
+        newline, 1, Attribute.clone(Attribute.indent, null));
+  } else {
+    return true;
+  }
+  return false;
+}

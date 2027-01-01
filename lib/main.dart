@@ -301,6 +301,8 @@ class _EditorPageState extends State<EditorPage> {
       selection: const TextSelection.collapsed(offset: 0),
     );
     _listNumbers = ListNumbers(context, _controller);
+    _controller.onReplaceText = (index, len, data) =>
+        handleListBackspace(_controller, index, len, data);
     _lifecycle = AppLifecycleListener(onPause: () => widget.onPause());
     _controller.document.changes.listen((_) {
       final document = _controller.document;

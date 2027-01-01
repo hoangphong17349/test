@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart' show QuillEditor;
+import 'package:flutter_quill/flutter_quill.dart' show ChangeSource, Line, QuillEditor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soan_thao/main.dart';
@@ -241,6 +241,58 @@ void main() {
     expect(find.text('5.'), findsNothing);
     await tester.pump(const Duration(seconds: 1));
     expect(read('A.sdoc')['content'].toString(), isNot(contains('listcont')));
+  });
+
+  testWidgets('phím xóa: bỏ số, rồi thoát danh sách, rồi mới lên dòng trên',
+      (tester) async {
+    const ol = {
+      'insert': '\n',
+      'attributes': {'list': 'ordered'}
+    };
+    files['A.sdoc'] = jsonEncode({
+      'title': 'A',
+      'body': '',
+      'content': [
+        {'insert': 'a'},
+        ol,
+        ol,
+      ]
+    });
+    launchFile = 'A.sdoc';
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+    final controller =
+        tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+    controller.updateSelection(
+        const TextSelection.collapsed(offset: 2), ChangeSource.local);
+    await tester.pumpAndSettle();
+
+    // Bàn phím điện thoại xóa ký tự xuống dòng trước con trỏ.
+    Future<void> backspace() async {
+      final text = controller.document.toPlainText();
+      final at = controller.selection.start;
+      tester.testTextInput.updateEditingValue(TextEditingValue(
+          text: text.substring(0, at - 1) + text.substring(at),
+          selection: TextSelection.collapsed(offset: at - 1)));
+      await tester.pumpAndSettle();
+    }
+
+    Map<String, dynamic>? attributes() =>
+        (controller.document.queryChild(2).node! as Line).style.toJson();
+
+    await backspace();
+    expect(attributes(), {'indent': 1});
+    expect(controller.selection.start, 2);
+    expect(find.text('2.'), findsNothing);
+    expect(tester.testTextInput.editingState!['text'], 'a\n\n');
+
+    await backspace();
+    expect(attributes(), isNull);
+    expect(controller.selection.start, 2);
+
+    await backspace();
+    expect(controller.document.toPlainText(), 'a\n');
+    await tester.pump(const Duration(seconds: 1));
   });
 
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {

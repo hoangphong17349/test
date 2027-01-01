@@ -285,7 +285,7 @@ void main() {
         .renderEditor
         .getLocalRectForCaret(const TextPosition(offset: 2))
         .left;
-    // Chữ trong danh sách thụt 48; bỏ số xong vẫn đứng nguyên chỗ đó.
+    // Chữ trong danh sách thụt 96; bỏ số xong vẫn đứng nguyên chỗ đó.
     final before = caretLeft();
 
     await backspace();

@@ -7,6 +7,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import 'doc_store.dart';
 import 'fast_scroll.dart';
+import 'list_number.dart';
 
 export 'doc_store.dart';
 
@@ -286,6 +287,7 @@ class EditorPage extends StatefulWidget {
 
 class _EditorPageState extends State<EditorPage> {
   late final QuillController _controller;
+  late final ListNumbers _listNumbers;
   final _scroll = ScrollController();
   final _focus = FocusNode();
   final _editorKey = GlobalKey<EditorState>();
@@ -298,6 +300,7 @@ class _EditorPageState extends State<EditorPage> {
       document: widget.doc.toDocument(),
       selection: const TextSelection.collapsed(offset: 0),
     );
+    _listNumbers = ListNumbers(context, _controller);
     _lifecycle = AppLifecycleListener(onPause: () => widget.onPause());
     _controller.document.changes.listen((_) {
       final document = _controller.document;
@@ -305,6 +308,7 @@ class _EditorPageState extends State<EditorPage> {
       widget.doc.body =
           document.toPlainText().replaceAll('\uFFFC', '').trim();
       widget.onChanged();
+      clearStrayMarks(_controller);
     });
   }
 
@@ -442,6 +446,8 @@ class _EditorPageState extends State<EditorPage> {
                   focusNode: _focus,
                   config: QuillEditorConfig(
                     editorKey: _editorKey,
+                    // ignore: experimental_member_use
+                    customLeadingBlockBuilder: _listNumbers.build,
                     autoFocus: true,
                     expands: true,
                     padding: const EdgeInsets.all(16),

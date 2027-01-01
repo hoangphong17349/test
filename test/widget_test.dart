@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' show QuillEditor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soan_thao/main.dart';
@@ -190,6 +191,56 @@ void main() {
 
     expect(read('A.sdoc')['id'], 'driveid123');
     expect((await store.findById('driveid123'))!.file, 'A.sdoc');
+  });
+
+  testWidgets('danh sách số: đánh số tiếp và bắt đầu từ 1', (tester) async {
+    const ol = {
+      'insert': '\n',
+      'attributes': {'list': 'ordered'}
+    };
+    files['A.sdoc'] = jsonEncode({
+      'title': 'A',
+      'body': '',
+      'content': [
+        {'insert': 'a'},
+        ol,
+        {'insert': 'b'},
+        ol,
+        {'insert': 'ghi chú\nc'},
+        ol,
+        {'insert': 'd'},
+        ol,
+      ]
+    });
+    launchFile = 'A.sdoc';
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+    expect(find.text('1.'), findsNWidgets(2));
+
+    Future<void> choose(String number, String option) async {
+      await tester.tap(find.text(number).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    await choose('1.', 'Đánh số tiếp');
+    expect(find.text('3.'), findsOneWidget);
+    expect(find.text('4.'), findsOneWidget);
+    expect(read('A.sdoc')['content'].toString(), contains('listcont'));
+
+    // Thêm dòng ở nhóm trên thì nhóm dưới tự cập nhật.
+    final controller =
+        tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+    controller.replaceText(1, 0, '\n', null);
+    await tester.pumpAndSettle();
+    expect(find.text('5.'), findsOneWidget);
+
+    await choose('4.', 'Bắt đầu từ 1');
+    expect(find.text('5.'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(read('A.sdoc')['content'].toString(), isNot(contains('listcont')));
   });
 
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {

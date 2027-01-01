@@ -131,7 +131,7 @@ class FolderChannel(private val activity: Activity, messenger: BinaryMessenger) 
                     main.post { result.error("folder", e.message, null) }
                 }
             }
-            "list", "read", "write", "create", "mkdir", "import", "rename", "delete" -> io.execute {
+            "list", "read", "write", "create", "mkdir", "import", "rename", "move", "delete" -> io.execute {
                 try {
                     val value = file(call)
                     main.post { result.success(value) }
@@ -196,6 +196,17 @@ class FolderChannel(private val activity: Activity, messenger: BinaryMessenger) 
                 val taken = children(tree, need(tree, dir)).any { it.name.equals(to, true) }
                 if (taken && !base.equals(to, true)) throw IllegalStateException("Đã có tên này")
                 DocumentsContract.renameDocument(resolver, uri, to)
+                null
+            }
+            "move" -> {
+                val to = call.argument<String>("to")!!
+                if (to == name || to.startsWith("$name/"))
+                    throw IllegalStateException("Không thể chuyển thư mục vào chính nó")
+                if (children(tree, need(tree, to)).any { it.name.equals(base, true) })
+                    throw IllegalStateException("Nơi đến đã có tên này")
+                DocumentsContract.moveDocument(resolver, fileUri(tree, need(tree, name)),
+                    fileUri(tree, need(tree, dir)), fileUri(tree, need(tree, to)))
+                    ?: throw IllegalStateException("Không chuyển được $base")
                 null
             }
             else -> {

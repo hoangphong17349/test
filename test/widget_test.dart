@@ -139,6 +139,19 @@ void main() {
         lessThan(tester.getTopLeft(find.text('A')).dy));
   });
 
+  test('tài liệu trong thư mục con lưu và đổi tên tại chỗ', () async {
+    files['Lớp 12/Toán.sdoc'] =
+        jsonEncode({'title': 'Toán', 'body': '', 'content': null});
+    final store = DocStore();
+    final doc = (await store.load()).single;
+    doc.title = 'Lý';
+    store.schedule(doc);
+    await store.flush();
+
+    expect(files.keys, ['Lớp 12/Lý.sdoc']);
+    expect(doc.file, 'Lớp 12/Lý.sdoc');
+  });
+
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {
     SharedPreferences.setMockInitialValues({
       'docs': jsonEncode([

@@ -28,7 +28,8 @@ Map<String, String> fakeFolder() {
       case 'write':
         files[name!] = args['text'] as String;
       case 'rename':
-        files[args['to'] as String] = files.remove(name)!;
+        final dir = name!.substring(0, name.lastIndexOf('/') + 1);
+        files['$dir${args['to']}'] = files.remove(name)!;
       case 'delete':
         files.remove(name);
     }

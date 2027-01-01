@@ -57,8 +57,14 @@ String fileBase(String title) {
   return name.isEmpty ? 'Chưa đặt tên' : name;
 }
 
-String _strip(String file) => file
-    .substring(0, file.length - extension.length)
+/// Phần thư mục của đường dẫn, kèm dấu "/" ("" nếu ở ngoài cùng).
+String _dirOf(String path) => path.substring(0, path.lastIndexOf('/') + 1);
+
+String _nameOf(String path) => path.substring(path.lastIndexOf('/') + 1);
+
+/// Tên file bỏ thư mục, đuôi và số chống trùng.
+String _strip(String path) => _nameOf(path)
+    .substring(0, _nameOf(path).length - extension.length)
     .replaceFirst(RegExp(r' \(\d+\)$'), '');
 
 /// Mỗi tài liệu là một file .sdoc trong thư mục người dùng chọn.
@@ -80,7 +86,8 @@ class DocStore {
       folderChannel.invokeMethod<String>('takeLaunchFile');
 
   Future<List<Map<dynamic, dynamic>>> _list() async =>
-      (await folderChannel.invokeListMethod<Map<dynamic, dynamic>>('list'))!;
+      (await folderChannel.invokeListMethod<Map<dynamic, dynamic>>(
+          'list', {'recursive': true}))!;
 
   /// Tên các file mở gần đây, mới nhất trước. Null nếu chưa từng ghi.
   Future<List<String>?> _recent() async =>
@@ -118,8 +125,10 @@ class DocStore {
   /// Chỉ các file mở gần đây. File đã xóa hoặc đổi tên thì không hiện.
   Future<List<Doc>> load() async {
     await flush();
-    final files = await _list()
-      ..sort((a, b) => (b['modified'] as int).compareTo(a['modified'] as int));
+    final files = [
+      for (final f in await _list())
+        if (f['dir'] != true && (f['name'] as String).endsWith(extension)) f
+    ]..sort((a, b) => (b['modified'] as int).compareTo(a['modified'] as int));
     final names = [for (final f in files) f['name'] as String];
     var recent = await _recent();
     if (recent == null) {
@@ -167,17 +176,19 @@ class DocStore {
       current = null;
     }
     var target = current;
+    // Tài liệu ở thư mục con thì lưu tại chỗ.
+    final dir = doc.file == null ? '' : _dirOf(doc.file!);
     if (current == null || _strip(current) != _strip('$base$extension')) {
-      target = '$base$extension';
+      target = '$dir$base$extension';
       for (var i = 1;
           taken.contains(target!.toLowerCase()) &&
               target.toLowerCase() != current?.toLowerCase();
           i++) {
-        target = '$base ($i)$extension';
+        target = '$dir$base ($i)$extension';
       }
       if (current != null && current != target) {
         await folderChannel
-            .invokeMethod('rename', {'name': current, 'to': target});
+            .invokeMethod('rename', {'name': current, 'to': _nameOf(target)});
         final recent = await _recent();
         if (recent != null) {
           await _saveRecent(

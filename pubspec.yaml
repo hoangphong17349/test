@@ -1,7 +1,7 @@
 name: soan_thao
 description: App soan thao van ban co ban
 publish_to: none
-version: 0.8.2+10
+version: 0.9.0+11
 
 environment:
   sdk: ^3.12.0

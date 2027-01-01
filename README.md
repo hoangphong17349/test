@@ -6,7 +6,7 @@ App soạn thảo văn bản cơ bản (Flutter, Android).
 
 ## Thư mục chung với app Drive
 
-Mỗi tài liệu là một file `.sdoc` (JSON giữ đủ định dạng) trong thư mục người dùng chọn. App chỉ hiện 10 file mở gần đây; Drive chọn cùng thư mục, bấm file để mở trong app này. Code Android ở `native/`.
+Mỗi tài liệu là một file `.sdoc` (JSON giữ đủ định dạng) trong thư mục người dùng chọn (kể cả thư mục con). App chỉ hiện 10 file mở gần đây; Drive chọn cùng thư mục, bấm file để mở trong app này. Code Android ở `native/`.
 
 ## Lấy APK
 

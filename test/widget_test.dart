@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart' show ChangeSource, Line, QuillEditor;
+import 'package:flutter_quill/flutter_quill.dart' show ChangeSource, EditorState, Line, QuillEditor, QuillRawEditor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soan_thao/main.dart';
@@ -280,7 +280,16 @@ void main() {
     Map<String, dynamic>? attributes() =>
         (controller.document.queryChild(2).node! as Line).style.toJson();
 
+    double caretLeft() => tester
+        .state<EditorState>(find.byType(QuillRawEditor))
+        .renderEditor
+        .getLocalRectForCaret(const TextPosition(offset: 2))
+        .left;
+    // Chữ trong danh sách thụt 40; bỏ số xong vẫn đứng nguyên chỗ đó.
+    final before = caretLeft();
+
     await backspace();
+    expect(caretLeft(), before);
     expect(attributes(), {'indent': 1});
     expect(controller.selection.start, 2);
     expect(find.text('2.'), findsNothing);

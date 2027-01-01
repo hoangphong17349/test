@@ -448,6 +448,7 @@ class _EditorPageState extends State<EditorPage> {
                   focusNode: _focus,
                   config: QuillEditorConfig(
                     editorKey: _editorKey,
+                    customStyles: listStyles(context),
                     // ignore: experimental_member_use
                     customLeadingBlockBuilder: _listNumbers.build,
                     autoFocus: true,

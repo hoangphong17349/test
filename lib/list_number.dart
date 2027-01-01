@@ -178,3 +178,28 @@ bool handleListBackspace(
   }
   return false;
 }
+
+/// Danh sách thụt sâu hơn mặc định một chút. Dòng đã bỏ số (nấc 1 của phím xóa)
+/// thụt bằng chữ trong danh sách để không bị nhảy sang trái.
+DefaultStyles listStyles(BuildContext context) {
+  final base = DefaultStyles.getInstance(context).lists!;
+  return DefaultStyles(
+    lists: base.copyWith(
+      indentWidthBuilder: (block, context, count, numberWidth) {
+        final spacing =
+            base.indentWidthBuilder(block, context, count, numberWidth);
+        final attributes = block.style.attributes;
+        if (attributes.containsKey(Attribute.list.key)) {
+          return HorizontalSpacing(spacing.left + 8, spacing.right);
+        }
+        final indent = attributes[Attribute.indent.key]?.value;
+        if (indent is int &&
+            !attributes.containsKey(Attribute.blockQuote.key) &&
+            !attributes.containsKey(Attribute.codeBlock.key)) {
+          return HorizontalSpacing(indent * 40.0, spacing.right);
+        }
+        return spacing;
+      },
+    ),
+  );
+}

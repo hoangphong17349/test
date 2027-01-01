@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -9,15 +10,27 @@ const folderChannel = MethodChannel('folder');
 const extension = '.sdoc';
 const maxRecent = 10;
 
+/// Mã định danh của tài liệu: 10 ký tự ngẫu nhiên, giữ nguyên khi đổi tên hay chuyển chỗ.
+String newId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final random = Random.secure();
+  return [for (var i = 0; i < 10; i++) chars[random.nextInt(chars.length)]]
+      .join();
+}
+
 class Doc {
-  Doc({this.file, this.title = '', this.body = '', this.content});
+  Doc({this.id, this.file, this.title = '', this.body = '', this.content});
 
   factory Doc.fromJson(Map<String, dynamic> json, {String? file}) => Doc(
+        id: json['id'] as String?,
         file: file,
         title: json['title'] as String,
         body: json['body'] as String,
         content: json['content'] as List<dynamic>?,
       );
+
+  /// Dùng để liên kết. Null nếu tài liệu cũ chưa được cấp.
+  String? id;
 
   /// Tên file trong thư mục chung, null nếu chưa ghi lần nào.
   String? file;
@@ -44,7 +57,7 @@ class Doc {
   }
 
   Map<String, dynamic> toJson() =>
-      {'title': title, 'body': body, 'content': content};
+      {'id': id, 'title': title, 'body': body, 'content': content};
 }
 
 /// Tên file (không đuôi) ứng với một tiêu đề.
@@ -175,6 +188,8 @@ class DocStore {
     if (current != null && !taken.contains(current.toLowerCase())) {
       current = null;
     }
+    // Giữ ID đã có trong file (có thể do Drive vừa cấp).
+    doc.id ??= (current == null ? null : await _idOf(current)) ?? newId();
     var target = current;
     // Tài liệu ở thư mục con thì lưu tại chỗ.
     final dir = doc.file == null ? '' : _dirOf(doc.file!);
@@ -199,6 +214,47 @@ class DocStore {
     doc.file = target;
     await folderChannel.invokeMethod(
         'write', {'name': target, 'text': jsonEncode(doc.toJson())});
+  }
+
+  Future<String?> _idOf(String name) async {
+    try {
+      final text =
+          await folderChannel.invokeMethod<String>('read', {'name': name});
+      return (jsonDecode(text!) as Map<String, dynamic>)['id'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// ID của tài liệu; chưa có thì cấp và ghi vào file.
+  Future<String> ensureId(Doc doc) async {
+    if (doc.id == null) {
+      schedule(doc);
+      await flush();
+    }
+    return doc.id!;
+  }
+
+  /// Tìm tài liệu theo ID. Nhớ vị trí để lần sau không phải dò lại.
+  Future<Doc?> findById(String id) async {
+    await flush();
+    final prefs = await SharedPreferences.getInstance();
+    final names = [
+      for (final f in await _list())
+        if (f['dir'] != true && (f['name'] as String).endsWith(extension))
+          f['name'] as String
+    ];
+    final known = prefs.getString('id_$id');
+    if (known != null && names.contains(known) && await _idOf(known) == id) {
+      return open(known);
+    }
+    for (final name in names) {
+      if (await _idOf(name) == id) {
+        await prefs.setString('id_$id', name);
+        return open(name);
+      }
+    }
+    return null;
   }
 
   Future<void> delete(Doc doc) async {

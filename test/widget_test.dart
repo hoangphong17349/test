@@ -152,6 +152,46 @@ void main() {
     expect(doc.file, 'Lớp 12/Lý.sdoc');
   });
 
+  testWidgets('chèn liên kết bằng ID, mở rồi quay lại', (tester) async {
+    files['Đích.sdoc'] = jsonEncode(
+        {'id': 'abc123defg', 'title': 'Đích', 'body': '', 'content': null});
+    await newDoc(tester);
+    await tester.tap(find.byIcon(Icons.link));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(AlertDialog), matching: find.byType(TextField)),
+        ' abc123defg ');
+    await tester.tap(find.text('Chèn'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(read('Chưa đặt tên.sdoc')['content'].first['insert'],
+        {'doclink': 'abc123defg|Đích'});
+
+    await tester.tap(find.text('Đích'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Đích'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(
+        find.widgetWithText(TextFormField, 'Chưa đặt tên'), findsOneWidget);
+  });
+
+  test('lưu không làm mất ID Drive vừa cấp', () async {
+    files['A.sdoc'] =
+        jsonEncode({'title': 'A', 'body': '', 'content': null});
+    final store = DocStore();
+    final doc = (await store.open('A.sdoc'))!;
+    files['A.sdoc'] = jsonEncode(
+        {'id': 'driveid123', 'title': 'A', 'body': '', 'content': null});
+    store.schedule(doc);
+    await store.flush();
+
+    expect(read('A.sdoc')['id'], 'driveid123');
+    expect((await store.findById('driveid123'))!.file, 'A.sdoc');
+  });
+
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {
     SharedPreferences.setMockInitialValues({
       'docs': jsonEncode([

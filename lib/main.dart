@@ -53,6 +53,7 @@ class _HomePageState extends State<HomePage> {
   List<Doc>? _docs;
   bool _needsFolder = false;
   bool _editing = false;
+  int _session = 0;
 
   @override
   void initState() {
@@ -81,6 +82,7 @@ class _HomePageState extends State<HomePage> {
       if (_editing) {
         await _store.flush();
         if (!mounted) return;
+        _session++; // bỏ lịch sử liên kết đang mở
         Navigator.popUntil(context, (route) => route.isFirst);
       }
       await _store.migrate();
@@ -112,23 +114,46 @@ class _HomePageState extends State<HomePage> {
     if (await _store.pickFolder()) await _refresh();
   }
 
+  /// Mở trình soạn thảo. Đi theo liên kết thì nút quay lại về tài liệu trước.
   Future<void> _open(Doc doc) async {
     _editing = true;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => EditorPage(
-          doc: doc,
-          onChanged: () => _store.schedule(doc),
-          onPause: _store.flush,
+    final session = ++_session;
+    final history = <String>[];
+    Doc? current = doc;
+    while (current != null) {
+      final shown = current;
+      final linked = await Navigator.push<Doc>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EditorPage(
+            doc: shown,
+            onChanged: () => _store.schedule(shown),
+            onPause: _store.flush,
+            findDoc: _store.findById,
+          ),
         ),
-      ),
-    );
-    _editing = false;
-    await _store.flush();
-    if (doc.file != null) await _store.remember(doc.file!);
+      );
+      await _store.flush();
+      if (shown.file != null) await _store.remember(shown.file!);
+      if (!mounted || session != _session) break;
+      current = linked;
+      if (linked != null) {
+        if (shown.file != null) history.add(shown.file!);
+      } else if (history.isNotEmpty) {
+        current = await _store.open(history.removeLast());
+        if (!mounted) return;
+      }
+    }
+    if (session == _session) _editing = false;
     final docs = await _store.load();
     if (mounted) setState(() => _docs = docs);
+  }
+
+  Future<void> _copyId(Doc doc) async {
+    final id = await _store.ensureId(doc);
+    await Clipboard.setData(ClipboardData(text: id));
+    _messenger.currentState
+        ?.showSnackBar(SnackBar(content: Text('Đã sao chép ID: $id')));
   }
 
   void _create() {
@@ -218,9 +243,14 @@ class _HomePageState extends State<HomePage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _delete(doc),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (v) =>
+                            v == 'id' ? _copyId(doc) : _delete(doc),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(
+                              value: 'id', child: Text('Sao chép ID')),
+                          PopupMenuItem(value: 'delete', child: Text('Xóa')),
+                        ],
                       ),
                       onTap: () => _open(doc),
                     );
@@ -242,11 +272,13 @@ class EditorPage extends StatefulWidget {
     required this.doc,
     required this.onChanged,
     required this.onPause,
+    required this.findDoc,
   });
 
   final Doc doc;
   final VoidCallback onChanged;
   final VoidCallback onPause;
+  final Future<Doc?> Function(String id) findDoc;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -338,6 +370,38 @@ class _EditorPageState extends State<EditorPage> {
         TextSelection.collapsed(offset: index + 1));
   }
 
+  void _message(String text) => _messenger.currentState
+      ?.showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _insertLink() async {
+    final selection = _controller.selection;
+    final input = await showLinkDialog(context);
+    if (input == null || !mounted) return;
+    final target = await widget.findDoc(input);
+    if (!mounted) return;
+    if (target == null) return _message('Không tìm thấy tài liệu có ID này');
+    // Có bôi đen chữ thì dùng chữ đó làm tên liên kết.
+    final selected = _controller.document
+        .toPlainText()
+        .substring(selection.start, selection.end)
+        .replaceAll(RegExp(r'[\n\uFFFC]'), ' ')
+        .trim();
+    final label = selected.isEmpty ? target.displayTitle : selected;
+    _controller.replaceText(
+        selection.start,
+        selection.end - selection.start,
+        BlockEmbed('doclink', '$input|$label'),
+        TextSelection.collapsed(offset: selection.start + 1));
+  }
+
+  Future<void> _follow(String id) async {
+    final target = await widget.findDoc(id);
+    if (!mounted) return;
+    if (target == null) return _message('Tài liệu được liên kết không còn');
+    if (target.file == widget.doc.file) return _message('Đang mở tài liệu này');
+    Navigator.pop(context, target);
+  }
+
   Future<void> _insertFormula() async {
     final selection = _controller.selection;
     final tex = await showFormulaDialog(context);
@@ -382,10 +446,11 @@ class _EditorPageState extends State<EditorPage> {
                     expands: true,
                     padding: const EdgeInsets.all(16),
                     placeholder: 'Bắt đầu nhập...',
-                    embedBuilders: const [
-                      DividerBuilder(),
-                      LatexBuilder(),
-                      NoteBuilder(),
+                    embedBuilders: [
+                      const DividerBuilder(),
+                      const LatexBuilder(),
+                      const NoteBuilder(),
+                      DocLinkBuilder(_follow),
                     ],
                   ),
                 ),
@@ -420,6 +485,11 @@ class _EditorPageState extends State<EditorPage> {
                     icon: const Icon(Icons.functions),
                     tooltip: 'Công thức LaTeX',
                     onPressed: _insertFormula,
+                  ),
+                  QuillToolbarCustomButtonOptions(
+                    icon: const Icon(Icons.link),
+                    tooltip: 'Liên kết tài liệu',
+                    onPressed: _insertLink,
                   ),
                   QuillToolbarCustomButtonOptions(
                     icon: const Icon(Icons.note_add_outlined),
@@ -623,6 +693,67 @@ class NoteBuilder extends EmbedBuilder {
         padding: EdgeInsets.symmetric(horizontal: 2),
         child: Icon(Icons.sticky_note_2, size: 22, color: Color(0xFFE6B800)),
       ),
+    );
+  }
+}
+
+/// Trả về ID người dùng dán vào, hoặc null nếu hủy hay để trống.
+Future<String?> showLinkDialog(BuildContext context) async {
+  var text = '';
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: const Text('Liên kết tài liệu'),
+      content: TextField(
+        autofocus: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: const InputDecoration(hintText: 'Dán ID vào đây'),
+        onChanged: (v) => text = v,
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(dialog), child: const Text('Hủy')),
+        TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Chèn')),
+      ],
+    ),
+  );
+  final id = text.trim().toLowerCase();
+  return ok == true && id.isNotEmpty ? id : null;
+}
+
+/// Liên kết tới tài liệu khác, chạm để mở. Dữ liệu dạng "ID|tên".
+class DocLinkBuilder extends EmbedBuilder {
+  const DocLinkBuilder(this.onTap);
+
+  final void Function(String id) onTap;
+
+  @override
+  String get key => 'doclink';
+
+  @override
+  bool get expanded => false;
+
+  @override
+  Widget build(BuildContext context, EmbedContext embedContext) {
+    final data = embedContext.node.value.data as String;
+    final split = data.indexOf('|');
+    final color = Theme.of(context).colorScheme.primary;
+    return GestureDetector(
+      onTap: () => onTap(data.substring(0, split)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.link, size: 18, color: color),
+        Flexible(
+          child: Text(
+            data.substring(split + 1),
+            overflow: TextOverflow.ellipsis,
+            style: embedContext.textStyle.copyWith(
+                color: color, decoration: TextDecoration.underline),
+          ),
+        ),
+      ]),
     );
   }
 }

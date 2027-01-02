@@ -1,6 +1,6 @@
 # Soạn thảo
 
-App soạn thảo văn bản (Flutter, Android). Phiên bản 0.12.1. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.7.0).
+App soạn thảo văn bản (Flutter, Android). Phiên bản 0.13.0. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.7.0).
 
 Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/download/apk/soan-thao.apk
 
@@ -20,14 +20,14 @@ Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/downloa
 - Tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang (dày 2.5), ghi chú, LaTeX (chạm để sửa), thanh kéo nhanh theo tiêu đề.
 - Danh sách chấm, số, checkbox, thụt sâu (96). Chạm số đầu nhóm: "Đánh số tiếp" / "Bắt đầu từ 1".
 - Xóa lùi ở đầu dòng danh sách: lần 1 bỏ số, vẫn thụt; lần 2 bỏ thụt; lần 3 mới nối lên dòng trên. Chỉ đổi dòng đó.
-- Liên kết giữa tài liệu bằng ID (10 ký tự).
+- Liên kết giữa tài liệu bằng ID (10 ký tự) hoặc đường dẫn tương đối kiểu HTML theo tên file (`Lý`, `chuong2/Lý`, `../Lý`, `/Lý` tính từ thư mục gốc). Liên kết đường dẫn còn nguyên khi xóa rồi nhập lại file cùng tên, cùng chỗ; đổi tên hay di chuyển thì đứt.
 - Tài liệu mở từ Drive: quay lại thì về app Drive. Mở trong Soạn thảo thì quay lại danh sách.
 - Tab trong tài liệu: thanh ở đáy có ‹ ›, danh sách tab, +, di chuyển lên/xuống, xóa. Chưa có đổi tên tab.
 
 ## Dữ liệu
 
 - Mỗi tài liệu là một file `.sdoc` (JSON) trong thư mục người dùng chọn, kể cả thư mục con: `id`, `title`, `body` (chữ thuần), `content` (Delta của Quill, tab đầu), `tabs` (chỉ khi khác một "Tab 1").
-- Đánh dấu đếm tiếp: thuộc tính dòng `listcont`. Nhúng riêng: `divider`, `latex`, `note`, `doclink` (`ID|tên`).
+- Đánh dấu đếm tiếp: thuộc tính dòng `listcont`. Nhúng riêng: `divider`, `latex`, `note`, `doclink` (`đích|tên`: đích là ID, hoặc đường dẫn tương đối đuôi `.sdoc`).
 - File cũ phải luôn đọc được.
 
 ## Cấu trúc
@@ -49,4 +49,4 @@ Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/downloa
 
 ## Chưa xác nhận trên máy thật
 
-Quay về Drive (0.12.1), tab, liên kết bằng ID, di chuyển file (Drive), xóa lùi ở giữa danh sách (0.11.5).
+Quay về Drive (0.12.1), tab, liên kết bằng ID và bằng đường dẫn, di chuyển file (Drive), xóa lùi ở giữa danh sách (0.11.5).

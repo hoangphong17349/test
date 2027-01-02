@@ -197,6 +197,28 @@ void main() {
         find.widgetWithText(TextFormField, 'Chưa đặt tên'), findsOneWidget);
   });
 
+  test('liên kết tương đối theo tên file, nhập lại vẫn còn', () async {
+    String file(String title) =>
+        jsonEncode({'title': title, 'body': '', 'content': null});
+    files['Lớp 12/Toán.sdoc'] = file('Toán');
+    files['Lớp 12/Chương 2/Lý.sdoc'] = file('Lý');
+    files['Hóa.sdoc'] = file('Hóa');
+    final store = DocStore();
+    const from = 'Lớp 12/Toán.sdoc';
+
+    final (link, doc) = (await store.findLink('Chương 2/lý', from))!;
+    expect(link, 'Chương 2/lý.sdoc');
+    expect(doc.file, 'Lớp 12/Chương 2/Lý.sdoc');
+    expect((await store.findLink('../Hóa.sdoc', from))!.$2.file, 'Hóa.sdoc');
+    expect((await store.findLink('/Hóa', from))!.$2.file, 'Hóa.sdoc');
+    expect(await store.findLink('../../Hóa', from), isNull);
+
+    files.remove('Lớp 12/Chương 2/Lý.sdoc');
+    expect(await store.findLink(link, from), isNull);
+    files['Lớp 12/Chương 2/Lý.sdoc'] = file('Lý'); // nhập lại, không có ID cũ
+    expect(await store.findLink(link, from), isNotNull);
+  });
+
   test('lưu không làm mất ID Drive vừa cấp', () async {
     files['A.sdoc'] =
         jsonEncode({'title': 'A', 'body': '', 'content': null});

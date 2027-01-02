@@ -133,7 +133,7 @@ class _HomePageState extends State<HomePage> {
             doc: shown,
             onChanged: () => _store.schedule(shown),
             onPause: _store.flush,
-            findDoc: _store.findById,
+            findLink: (link) => _store.findLink(link, shown.file),
           ),
         ),
       );
@@ -281,13 +281,13 @@ class EditorPage extends StatefulWidget {
     required this.doc,
     required this.onChanged,
     required this.onPause,
-    required this.findDoc,
+    required this.findLink,
   });
 
   final Doc doc;
   final VoidCallback onChanged;
   final VoidCallback onPause;
-  final Future<Doc?> Function(String id) findDoc;
+  final Future<(String, Doc)?> Function(String link) findLink;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -574,9 +574,10 @@ class _EditorPageState extends State<EditorPage> {
     final selection = _controller.selection;
     final input = await showLinkDialog(context);
     if (input == null || !mounted) return;
-    final target = await widget.findDoc(input);
+    final found = await widget.findLink(input);
     if (!mounted) return;
-    if (target == null) return _message('Không tìm thấy tài liệu có ID này');
+    if (found == null) return _message('Không tìm thấy tài liệu này');
+    final (link, target) = found;
     // Có bôi đen chữ thì dùng chữ đó làm tên liên kết.
     final selected = _controller.document
         .toPlainText()
@@ -587,12 +588,12 @@ class _EditorPageState extends State<EditorPage> {
     _controller.replaceText(
         selection.start,
         selection.end - selection.start,
-        BlockEmbed('doclink', '$input|$label'),
+        BlockEmbed('doclink', '$link|$label'),
         TextSelection.collapsed(offset: selection.start + 1));
   }
 
-  Future<void> _follow(String id) async {
-    final target = await widget.findDoc(id);
+  Future<void> _follow(String link) async {
+    final target = (await widget.findLink(link))?.$2;
     if (!mounted) return;
     if (target == null) return _message('Tài liệu được liên kết không còn');
     if (target.file == widget.doc.file) return _message('Đang mở tài liệu này');
@@ -905,7 +906,7 @@ class NoteBuilder extends EmbedBuilder {
   }
 }
 
-/// Trả về ID người dùng dán vào, hoặc null nếu hủy hay để trống.
+/// Trả về ID hoặc tên file người dùng nhập, hoặc null nếu hủy hay để trống.
 Future<String?> showLinkDialog(BuildContext context) async {
   var text = '';
   final ok = await showDialog<bool>(
@@ -916,7 +917,10 @@ Future<String?> showLinkDialog(BuildContext context) async {
         autofocus: true,
         autocorrect: false,
         enableSuggestions: false,
-        decoration: const InputDecoration(hintText: 'Dán ID vào đây'),
+        decoration: const InputDecoration(
+          hintText: 'Tên file hoặc ID',
+          helperText: 'Ví dụ: Lý, chuong2/Lý, ../Lý',
+        ),
         onChanged: (v) => text = v,
       ),
       actions: [
@@ -928,15 +932,16 @@ Future<String?> showLinkDialog(BuildContext context) async {
       ],
     ),
   );
-  final id = text.trim().toLowerCase();
-  return ok == true && id.isNotEmpty ? id : null;
+  final input = text.trim();
+  return ok == true && input.isNotEmpty ? input : null;
 }
 
-/// Liên kết tới tài liệu khác, chạm để mở. Dữ liệu dạng "ID|tên".
+/// Liên kết tới tài liệu khác, chạm để mở. Dữ liệu dạng "đích|tên", đích là ID
+/// hoặc đường dẫn tương đối đuôi .sdoc.
 class DocLinkBuilder extends EmbedBuilder {
   const DocLinkBuilder(this.onTap);
 
-  final void Function(String id) onTap;
+  final void Function(String link) onTap;
 
   @override
   String get key => 'doclink';

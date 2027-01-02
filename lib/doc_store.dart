@@ -119,6 +119,24 @@ String _strip(String path) => _nameOf(path)
     .substring(0, _nameOf(path).length - extension.length)
     .replaceFirst(RegExp(r' \(\d+\)$'), '');
 
+/// Đổi đường dẫn tương đối kiểu HTML (so với file [from]) thành đường dẫn tính
+/// từ thư mục gốc. "/" ở đầu là tính từ gốc. Null nếu đi ra ngoài thư mục gốc.
+String? resolvePath(String path, String? from) {
+  final parts = <String>[
+    if (!path.startsWith('/') && from != null)
+      ..._dirOf(from).split('/').where((p) => p.isNotEmpty),
+  ];
+  for (final part in path.split('/')) {
+    if (part == '..') {
+      if (parts.isEmpty) return null;
+      parts.removeLast();
+    } else if (part != '.' && part.isNotEmpty) {
+      parts.add(part);
+    }
+  }
+  return parts.join('/');
+}
+
 /// Mỗi tài liệu là một file .sdoc trong thư mục người dùng chọn.
 class DocStore {
   DocStore({this.onError});
@@ -297,6 +315,37 @@ class DocStore {
       }
     }
     return null;
+  }
+
+  /// Liên kết là đường dẫn (đuôi .sdoc) hoặc ID. Người dùng gõ tên file thiếu
+  /// đuôi cũng được. Trả về chuỗi cần lưu trong liên kết và tài liệu đích.
+  Future<(String, Doc)?> findLink(String input, String? from) async {
+    if (!input.toLowerCase().endsWith(extension)) {
+      final id = input.toLowerCase();
+      if (RegExp(r'^[a-z0-9]{10}$').hasMatch(id)) {
+        final doc = await findById(id);
+        if (doc != null) return (id, doc);
+      }
+    }
+    final link = input.toLowerCase().endsWith(extension)
+        ? input
+        : '$input$extension';
+    final path = resolvePath(link, from);
+    if (path == null) return null;
+    await flush();
+    final names = [
+      for (final f in await _list())
+        if (f['dir'] != true) f['name'] as String
+    ];
+    // Ưu tiên đúng cả chữ hoa, chữ thường.
+    final name = names.contains(path)
+        ? path
+        : names
+            .where((n) => n.toLowerCase() == path.toLowerCase())
+            .firstOrNull;
+    if (name == null) return null;
+    final doc = await open(name);
+    return doc == null ? null : (link, doc);
   }
 
   Future<void> delete(Doc doc) async {

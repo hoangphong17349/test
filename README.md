@@ -2,7 +2,7 @@
 
 App soạn thảo văn bản cơ bản (Flutter, Android).
 
-**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang, danh sách chấm, số (chạm vào số đầu nhóm để đánh số tiếp nhóm trên), checkbox, ghi chú, liên kết giữa các tài liệu bằng ID (trường `id` trong file `.sdoc`), công thức toán LaTeX (chạm vào công thức để sửa), thanh kéo nhanh nhảy theo tiêu đề.
+**Tính năng:** tạo, sửa, xóa, tự lưu; tiêu đề, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, đường kẻ ngang, tab trong tài liệu (trường `tabs` trong file `.sdoc`), danh sách chấm, số (chạm vào số đầu nhóm để đánh số tiếp nhóm trên), checkbox, ghi chú, liên kết giữa các tài liệu bằng ID (trường `id` trong file `.sdoc`), công thức toán LaTeX (chạm vào công thức để sửa), thanh kéo nhanh nhảy theo tiêu đề.
 
 ## Thư mục chung với app Drive
 

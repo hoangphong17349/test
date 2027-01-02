@@ -1,7 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart' show ChangeSource, EditorState, Line, QuillEditor, QuillRawEditor;
+import 'package:flutter_quill/flutter_quill.dart' show
+        ChangeSource,
+        EditorState,
+        Line,
+        QuillController,
+        QuillEditor,
+        QuillRawEditor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soan_thao/main.dart';
@@ -390,6 +396,60 @@ void main() {
       ]);
     }
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('tab: tạo, chuyển, di chuyển và xoá', (tester) async {
+    files['A.sdoc'] = jsonEncode({
+      'title': 'A',
+      'body': 'một',
+      'content': [
+        {'insert': 'một\n'}
+      ]
+    });
+    launchFile = 'A.sdoc';
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+
+    QuillController controller() =>
+        tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+    String shown() => controller().document.toPlainText();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    List<String> saved() => [
+          for (final t in read('A.sdoc')['tabs'] as List)
+            '${t['name']}:${(t['content'] as List).first['insert']}'
+        ];
+
+    await tap(find.text('Tab 1'));
+    await tap(find.byTooltip('Tab mới'));
+    expect(shown(), '\n');
+    controller().replaceText(
+        0, 0, 'hai', const TextSelection.collapsed(offset: 3));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(saved(), ['Tab 1:một\n', 'Tab 2:hai\n']);
+    expect(read('A.sdoc')['body'], 'một\nhai');
+
+    await tap(find.byTooltip('Tab trước'));
+    expect(shown(), 'một\n');
+    await tap(find.byTooltip('Tab sau'));
+    expect(shown(), 'hai\n');
+
+    await tap(find.text('Tab 2'));
+    await tap(find.byType(PopupMenuButton<String>).last);
+    await tap(find.text('Di chuyển lên'));
+    expect(saved(), ['Tab 2:hai\n', 'Tab 1:một\n']);
+
+    await tap(find.byType(PopupMenuButton<String>).first);
+    await tap(find.text('Xoá'));
+    await tap(find.widgetWithText(TextButton, 'Xoá'));
+    expect(read('A.sdoc')['content'].first['insert'], 'một\n');
+    expect(read('A.sdoc')['tabs'], isNull);
+    expect(shown(), 'một\n');
   });
 
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {

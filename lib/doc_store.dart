@@ -18,8 +18,30 @@ String newId() {
       .join();
 }
 
+/// Một tab (thẻ trang) trong tài liệu.
+class DocTab {
+  DocTab(this.name, this.content);
+
+  String name;
+  List<dynamic>? content;
+
+  String get text => [
+        for (final op in content ?? const [])
+          if (op['insert'] is String) op['insert'] as String
+      ].join().trim();
+
+  Map<String, dynamic> toJson() => {'name': name, 'content': content};
+}
+
 class Doc {
-  Doc({this.id, this.file, this.title = '', this.body = '', this.content});
+  Doc(
+      {this.id,
+      this.file,
+      this.title = '',
+      this.body = '',
+      List<dynamic>? content,
+      List<DocTab>? tabs})
+      : tabs = tabs ?? [DocTab('Tab 1', content)];
 
   factory Doc.fromJson(Map<String, dynamic> json, {String? file}) => Doc(
         id: json['id'] as String?,
@@ -27,6 +49,10 @@ class Doc {
         title: json['title'] as String,
         body: json['body'] as String,
         content: json['content'] as List<dynamic>?,
+        tabs: (json['tabs'] as List<dynamic>?)
+            ?.map((t) => DocTab(
+                t['name'] as String, t['content'] as List<dynamic>?))
+            .toList(),
       );
 
   /// Dùng để liên kết. Null nếu tài liệu cũ chưa được cấp.
@@ -39,25 +65,38 @@ class Doc {
   /// Chữ thuần, dùng để xem trước ở danh sách.
   String body;
 
-  /// Nội dung kèm định dạng (Delta của Quill). Bản cũ chưa có trường này.
-  List<dynamic>? content;
+  /// Luôn có ít nhất một tab.
+  final List<DocTab> tabs;
+
+  /// Tab đang mở, không lưu vào file.
+  int tab = 0;
+
+  /// Nội dung tab đầu, kèm định dạng (Delta của Quill). Bản cũ chưa có trường này.
+  List<dynamic>? get content => tabs.first.content;
 
   String get displayTitle => title.trim().isEmpty ? 'Chưa đặt tên' : title;
 
-  Document toDocument() {
-    final ops = content ??
+  Document toDocument([int index = 0]) {
+    final ops = tabs[index].content ??
         [
-          {'insert': '$body\n'}
+          {'insert': index == 0 ? '$body\n' : '\n'}
         ];
     try {
       return Document.fromJson(ops);
     } catch (_) {
-      return Document()..insert(0, body);
+      return Document()..insert(0, index == 0 ? body : tabs[index].text);
     }
   }
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'title': title, 'body': body, 'content': content};
+  /// Chỉ có một tab mặc định thì ghi như cũ, không cần trường `tabs`.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'body': body,
+        'content': content,
+        if (tabs.length > 1 || tabs.first.name != 'Tab 1')
+          'tabs': [for (final t in tabs) t.toJson()],
+      };
 }
 
 /// Tên file (không đuôi) ứng với một tiêu đề.

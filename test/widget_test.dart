@@ -185,9 +185,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
     expect(read('Chưa đặt tên.sdoc')['content'].first['insert'],
-        {'doclink': 'abc123defg|Đích'});
+        {'doclink': 'abc123defg|abc123defg'});
 
-    await tester.tap(find.text('Đích'));
+    await tester.tap(find.text('abc123defg'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextFormField, 'Đích'), findsOneWidget);
 

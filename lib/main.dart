@@ -584,7 +584,12 @@ class _EditorPageState extends State<EditorPage> {
         .substring(selection.start, selection.end)
         .replaceAll(RegExp(r'[\n\uFFFC]'), ' ')
         .trim();
-    final label = selected.isEmpty ? target.displayTitle : selected;
+    // Không bôi đen: liên kết ID hiện ID, liên kết đường dẫn hiện tên file.
+    final file = target.file!.split('/').last;
+    final name = link.toLowerCase().endsWith(extension)
+        ? file.substring(0, file.length - extension.length)
+        : link;
+    final label = selected.isEmpty ? name : selected;
     _controller.replaceText(
         selection.start,
         selection.end - selection.start,
@@ -919,7 +924,7 @@ Future<String?> showLinkDialog(BuildContext context) async {
         enableSuggestions: false,
         decoration: const InputDecoration(
           hintText: 'Tên file hoặc ID',
-          helperText: 'Ví dụ: Lý, chuong2/Lý, ../Lý',
+          helperText: 'Gõ tên file hoặc dán ID',
         ),
         onChanged: (v) => text = v,
       ),

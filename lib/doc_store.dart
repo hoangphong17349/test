@@ -1,22 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 const folderChannel = MethodChannel('folder');
 const extension = '.sdoc';
 const maxRecent = 10;
-
-/// Mã định danh của tài liệu: 10 ký tự ngẫu nhiên, giữ nguyên khi đổi tên hay chuyển chỗ.
-String newId() {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  final random = Random.secure();
-  return [for (var i = 0; i < 10; i++) chars[random.nextInt(chars.length)]]
-      .join();
-}
 
 /// Một tab (thẻ trang) trong tài liệu.
 class DocTab {
@@ -35,8 +27,7 @@ class DocTab {
 
 class Doc {
   Doc(
-      {this.id,
-      this.file,
+      {this.file,
       this.title = '',
       this.body = '',
       List<dynamic>? content,
@@ -44,7 +35,6 @@ class Doc {
       : tabs = tabs ?? [DocTab('Tab 1', content)];
 
   factory Doc.fromJson(Map<String, dynamic> json, {String? file}) => Doc(
-        id: json['id'] as String?,
         file: file,
         title: json['title'] as String,
         body: json['body'] as String,
@@ -54,9 +44,6 @@ class Doc {
                 t['name'] as String, t['content'] as List<dynamic>?))
             .toList(),
       );
-
-  /// Dùng để liên kết. Null nếu tài liệu cũ chưa được cấp.
-  String? id;
 
   /// Tên file trong thư mục chung, null nếu chưa ghi lần nào.
   String? file;
@@ -90,7 +77,6 @@ class Doc {
 
   /// Chỉ có một tab mặc định thì ghi như cũ, không cần trường `tabs`.
   Map<String, dynamic> toJson() => {
-        'id': id,
         'title': title,
         'body': body,
         'content': content,
@@ -135,6 +121,40 @@ String? resolvePath(String path, String? from) {
     }
   }
   return parts.join('/');
+}
+
+/// Chiều ngược của [resolvePath]: liên kết đặt trong file [from] trỏ tới [to].
+String relativeLink(String to, String? from) {
+  final base = from == null
+      ? <String>[]
+      : _dirOf(from).split('/').where((p) => p.isNotEmpty).toList();
+  final parts = to.split('/');
+  var same = 0;
+  while (same < base.length &&
+      same < parts.length - 1 &&
+      base[same] == parts[same]) {
+    same++;
+  }
+  return [
+    for (var i = same; i < base.length; i++) '..',
+    ...parts.skip(same),
+  ].join('/');
+}
+
+/// Để so hai tên: không kể hoa thường, dấu dựng sẵn hay tổ hợp.
+String matchKey(String text) => unorm.nfd(text.toLowerCase());
+
+/// Để tìm kiếm: bỏ luôn dấu tiếng Việt.
+String fold(String text) => matchKey(text)
+    .replaceAll(RegExp(r'[\u0300-\u036f]'), '')
+    .replaceAll('đ', 'd');
+
+/// Tên file bỏ thư mục và đuôi.
+String linkName(String path) {
+  final name = _nameOf(path);
+  return name.toLowerCase().endsWith(extension)
+      ? name.substring(0, name.length - extension.length)
+      : name;
 }
 
 /// Mỗi tài liệu là một file .sdoc trong thư mục người dùng chọn.
@@ -248,8 +268,6 @@ class DocStore {
     if (current != null && !taken.contains(current.toLowerCase())) {
       current = null;
     }
-    // Giữ ID đã có trong file (có thể do Drive vừa cấp).
-    doc.id ??= (current == null ? null : await _idOf(current)) ?? newId();
     var target = current;
     // Tài liệu ở thư mục con thì lưu tại chỗ.
     final dir = doc.file == null ? '' : _dirOf(doc.file!);
@@ -276,76 +294,26 @@ class DocStore {
         'write', {'name': target, 'text': jsonEncode(doc.toJson())});
   }
 
-  Future<String?> _idOf(String name) async {
-    try {
-      final text =
-          await folderChannel.invokeMethod<String>('read', {'name': name});
-      return (jsonDecode(text!) as Map<String, dynamic>)['id'] as String?;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// ID của tài liệu; chưa có thì cấp và ghi vào file.
-  Future<String> ensureId(Doc doc) async {
-    if (doc.id == null) {
-      schedule(doc);
-      await flush();
-    }
-    return doc.id!;
-  }
-
-  /// Tìm tài liệu theo ID. Nhớ vị trí để lần sau không phải dò lại.
-  Future<Doc?> findById(String id) async {
+  /// Đường dẫn mọi tài liệu, để gợi ý khi chèn liên kết.
+  Future<List<String>> files() async {
     await flush();
-    final prefs = await SharedPreferences.getInstance();
-    final names = [
+    return [
       for (final f in await _list())
         if (f['dir'] != true && (f['name'] as String).endsWith(extension))
           f['name'] as String
-    ];
-    final known = prefs.getString('id_$id');
-    if (known != null && names.contains(known) && await _idOf(known) == id) {
-      return open(known);
-    }
-    for (final name in names) {
-      if (await _idOf(name) == id) {
-        await prefs.setString('id_$id', name);
-        return open(name);
-      }
-    }
-    return null;
+    ]..sort((a, b) => fold(a).compareTo(fold(b)));
   }
 
-  /// Liên kết là đường dẫn (đuôi .sdoc) hoặc ID. Người dùng gõ tên file thiếu
-  /// đuôi cũng được. Trả về chuỗi cần lưu trong liên kết và tài liệu đích.
-  Future<(String, Doc)?> findLink(String input, String? from) async {
-    if (!input.toLowerCase().endsWith(extension)) {
-      final id = input.toLowerCase();
-      if (RegExp(r'^[a-z0-9]{10}$').hasMatch(id)) {
-        final doc = await findById(id);
-        if (doc != null) return (id, doc);
-      }
-    }
-    final link = input.toLowerCase().endsWith(extension)
-        ? input
-        : '$input$extension';
+  /// Tài liệu mà liên kết [link] đặt trong file [from] trỏ tới, null nếu không có.
+  Future<Doc?> findLink(String link, String? from) async {
     final path = resolvePath(link, from);
     if (path == null) return null;
-    await flush();
-    final names = [
-      for (final f in await _list())
-        if (f['dir'] != true) f['name'] as String
-    ];
-    // Ưu tiên đúng cả chữ hoa, chữ thường.
+    final names = await files();
+    // Ưu tiên đúng từng ký tự; sau đó bỏ qua hoa thường và kiểu mã hóa dấu.
     final name = names.contains(path)
         ? path
-        : names
-            .where((n) => n.toLowerCase() == path.toLowerCase())
-            .firstOrNull;
-    if (name == null) return null;
-    final doc = await open(name);
-    return doc == null ? null : (link, doc);
+        : names.where((n) => matchKey(n) == matchKey(path)).firstOrNull;
+    return name == null ? null : open(name);
   }
 
   Future<void> delete(Doc doc) async {

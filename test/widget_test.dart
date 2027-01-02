@@ -171,23 +171,31 @@ void main() {
     expect(doc.file, 'Lớp 12/Lý.sdoc');
   });
 
-  testWidgets('chèn liên kết bằng ID, mở rồi quay lại', (tester) async {
-    files['Đích.sdoc'] = jsonEncode(
-        {'id': 'abc123defg', 'title': 'Đích', 'body': '', 'content': null});
+  testWidgets('chèn liên kết từ gợi ý, hỏi rồi mới mở', (tester) async {
+    files['Đích.sdoc'] =
+        jsonEncode({'title': 'Đích', 'body': '', 'content': null});
+    files['Khác.sdoc'] =
+        jsonEncode({'title': 'Khác', 'body': '', 'content': null});
     await newDoc(tester);
     await tester.tap(find.byIcon(Icons.link));
     await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
     await tester.enterText(
-        find.descendant(
-            of: find.byType(AlertDialog), matching: find.byType(TextField)),
-        ' abc123defg ');
-    await tester.tap(find.text('Chèn'));
+        find.descendant(of: dialog, matching: find.byType(TextField)), 'dich');
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: dialog, matching: find.text('Khác')),
+        findsNothing);
+    await tester.tap(find.descendant(of: dialog, matching: find.text('Đích')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
     expect(read('Chưa đặt tên.sdoc')['content'].first['insert'],
-        {'doclink': 'abc123defg|abc123defg'});
+        {'doclink': 'Đích.sdoc|Đích'});
 
-    await tester.tap(find.text('abc123defg'));
+    await tester.tap(find.text('Đích'));
+    await tester.pumpAndSettle();
+    // Mới hỏi, chưa sang.
+    expect(find.widgetWithText(TextFormField, 'Chưa đặt tên'), findsOneWidget);
+    await tester.tap(find.text('Mở'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextFormField, 'Đích'), findsOneWidget);
 
@@ -195,42 +203,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.widgetWithText(TextFormField, 'Chưa đặt tên'), findsOneWidget);
+
+    // Mất file đích thì cho chọn lại.
+    files.remove('Đích.sdoc');
+    await tester.tap(find.text('Đích'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mở'), findsNothing);
+    await tester.tap(find.text('Chọn lại file'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.text('Khác')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(read('Chưa đặt tên.sdoc')['content'].first['insert'],
+        {'doclink': 'Khác.sdoc|Khác'});
   });
 
-  test('liên kết tương đối theo tên file, nhập lại vẫn còn', () async {
+  test('liên kết tương đối: thư mục, dấu tiếng Việt, nhập lại', () async {
     String file(String title) =>
         jsonEncode({'title': title, 'body': '', 'content': null});
-    files['Lớp 12/Toán.sdoc'] = file('Toán');
-    files['Lớp 12/Chương 2/Lý.sdoc'] = file('Lý');
-    files['Hóa.sdoc'] = file('Hóa');
+    files['A/Một.sdoc'] = file('Một');
+    files['A/B/Hai ba.sdoc'] = file('Hai ba');
+    files['Bốn.sdoc'] = file('Bốn');
     final store = DocStore();
-    const from = 'Lớp 12/Toán.sdoc';
+    const from = 'A/Một.sdoc';
 
-    final (link, doc) = (await store.findLink('Chương 2/lý', from))!;
-    expect(link, 'Chương 2/lý.sdoc');
-    expect(doc.file, 'Lớp 12/Chương 2/Lý.sdoc');
-    expect((await store.findLink('../Hóa.sdoc', from))!.$2.file, 'Hóa.sdoc');
-    expect((await store.findLink('/Hóa', from))!.$2.file, 'Hóa.sdoc');
-    expect(await store.findLink('../../Hóa', from), isNull);
+    expect(relativeLink('A/B/Hai ba.sdoc', from), 'B/Hai ba.sdoc');
+    expect(relativeLink('Bốn.sdoc', from), '../Bốn.sdoc');
+    expect((await store.findLink('B/Hai ba.sdoc', from))!.file,
+        'A/B/Hai ba.sdoc');
+    expect(await store.findLink('../../Bốn.sdoc', from), isNull);
+    // "ố" gõ dạng tổ hợp (ô + dấu sắc) vẫn ra đúng file.
+    expect(
+        (await store.findLink('../B\u00f4\u0301n.sdoc', from))!.file,
+        'Bốn.sdoc');
 
-    files.remove('Lớp 12/Chương 2/Lý.sdoc');
-    expect(await store.findLink(link, from), isNull);
-    files['Lớp 12/Chương 2/Lý.sdoc'] = file('Lý'); // nhập lại, không có ID cũ
-    expect(await store.findLink(link, from), isNotNull);
-  });
-
-  test('lưu không làm mất ID Drive vừa cấp', () async {
-    files['A.sdoc'] =
-        jsonEncode({'title': 'A', 'body': '', 'content': null});
-    final store = DocStore();
-    final doc = (await store.open('A.sdoc'))!;
-    files['A.sdoc'] = jsonEncode(
-        {'id': 'driveid123', 'title': 'A', 'body': '', 'content': null});
-    store.schedule(doc);
-    await store.flush();
-
-    expect(read('A.sdoc')['id'], 'driveid123');
-    expect((await store.findById('driveid123'))!.file, 'A.sdoc');
+    files.remove('Bốn.sdoc');
+    expect(await store.findLink('../Bốn.sdoc', from), isNull);
+    files['Bốn.sdoc'] = file('Bốn');
+    expect(await store.findLink('../Bốn.sdoc', from), isNotNull);
   });
 
   testWidgets('danh sách số: đánh số tiếp và bắt đầu từ 1', (tester) async {

@@ -1,7 +1,7 @@
 name: soan_thao
 description: App soan thao van ban co ban
 publish_to: none
-version: 0.13.1+22
+version: 0.14.0+23
 
 environment:
   sdk: ^3.12.0
@@ -14,6 +14,7 @@ dependencies:
     sdk: flutter
   flutter_quill: ^11.6.0
   flutter_math_fork: ^0.7.4
+  unorm_dart: ^0.3.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

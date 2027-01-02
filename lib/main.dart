@@ -9,6 +9,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import 'doc_store.dart';
 import 'fast_scroll.dart';
+import 'links.dart';
 import 'list_number.dart';
 
 export 'doc_store.dart';
@@ -134,6 +135,7 @@ class _HomePageState extends State<HomePage> {
             onChanged: () => _store.schedule(shown),
             onPause: _store.flush,
             findLink: (link) => _store.findLink(link, shown.file),
+            listFiles: _store.files,
           ),
         ),
       );
@@ -156,13 +158,6 @@ class _HomePageState extends State<HomePage> {
     }
     final docs = await _store.load();
     if (mounted) setState(() => _docs = docs);
-  }
-
-  Future<void> _copyId(Doc doc) async {
-    final id = await _store.ensureId(doc);
-    await Clipboard.setData(ClipboardData(text: id));
-    _messenger.currentState
-        ?.showSnackBar(SnackBar(content: Text('Đã sao chép ID: $id')));
   }
 
   void _create() {
@@ -253,11 +248,8 @@ class _HomePageState extends State<HomePage> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       trailing: PopupMenuButton<String>(
-                        onSelected: (v) =>
-                            v == 'id' ? _copyId(doc) : _delete(doc),
+                        onSelected: (_) => _delete(doc),
                         itemBuilder: (_) => const [
-                          PopupMenuItem(
-                              value: 'id', child: Text('Sao chép ID')),
                           PopupMenuItem(value: 'delete', child: Text('Xóa')),
                         ],
                       ),
@@ -282,12 +274,14 @@ class EditorPage extends StatefulWidget {
     required this.onChanged,
     required this.onPause,
     required this.findLink,
+    required this.listFiles,
   });
 
   final Doc doc;
   final VoidCallback onChanged;
   final VoidCallback onPause;
-  final Future<(String, Doc)?> Function(String link) findLink;
+  final Future<Doc?> Function(String link) findLink;
+  final Future<List<String>> Function() listFiles;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -570,26 +564,27 @@ class _EditorPageState extends State<EditorPage> {
   void _message(String text) => _messenger.currentState
       ?.showSnackBar(SnackBar(content: Text(text)));
 
+  /// Cho chọn file rồi trả về liên kết tương đối, null nếu hủy.
+  Future<String?> _pickLink() async {
+    final files = await widget.listFiles();
+    if (!mounted) return null;
+    final from = widget.doc.file;
+    final path = await showLinkDialog(
+        context, [for (final f in files) if (f != from) f]);
+    return path == null ? null : relativeLink(path, from);
+  }
+
   Future<void> _insertLink() async {
     final selection = _controller.selection;
-    final input = await showLinkDialog(context);
-    if (input == null || !mounted) return;
-    final found = await widget.findLink(input);
-    if (!mounted) return;
-    if (found == null) return _message('Không tìm thấy tài liệu này');
-    final (link, target) = found;
-    // Có bôi đen chữ thì dùng chữ đó làm tên liên kết.
+    final link = await _pickLink();
+    if (link == null || !mounted) return;
+    // Có bôi đen chữ thì dùng chữ đó, không thì hiện tên file.
     final selected = _controller.document
         .toPlainText()
         .substring(selection.start, selection.end)
         .replaceAll(RegExp(r'[\n\uFFFC]'), ' ')
         .trim();
-    // Không bôi đen: liên kết ID hiện ID, liên kết đường dẫn hiện tên file.
-    final file = target.file!.split('/').last;
-    final name = link.toLowerCase().endsWith(extension)
-        ? file.substring(0, file.length - extension.length)
-        : link;
-    final label = selected.isEmpty ? name : selected;
+    final label = selected.isEmpty ? linkName(link) : selected;
     _controller.replaceText(
         selection.start,
         selection.end - selection.start,
@@ -597,12 +592,29 @@ class _EditorPageState extends State<EditorPage> {
         TextSelection.collapsed(offset: selection.start + 1));
   }
 
-  Future<void> _follow(String link) async {
-    final target = (await widget.findLink(link))?.$2;
+  /// Chạm vào liên kết: hỏi trước rồi mới sang, giống Google Docs.
+  Future<void> _tapLink(int offset, String link, String label) async {
+    final target = await widget.findLink(link);
     if (!mounted) return;
-    if (target == null) return _message('Tài liệu được liên kết không còn');
-    if (target.file == widget.doc.file) return _message('Đang mở tài liệu này');
-    Navigator.pop(context, target);
+    final action = await showLinkSheet(context, link, target?.file);
+    if (action == null || !mounted) return;
+    void put(Object data, int length) => _controller.replaceText(
+        offset, 1, data, TextSelection.collapsed(offset: offset + length));
+    switch (action) {
+      case LinkAction.open:
+        if (target!.file == widget.doc.file) {
+          return _message('Đang mở tài liệu này');
+        }
+        Navigator.pop(context, target);
+      case LinkAction.remove:
+        put(label, label.length);
+      case LinkAction.change:
+        final next = await _pickLink();
+        if (next == null || !mounted) return;
+        // Chữ tự đặt thì giữ, chữ là tên file cũ thì đổi theo.
+        final text = label == linkName(link) ? linkName(next) : label;
+        put(BlockEmbed('doclink', '$next|$text'), 1);
+    }
   }
 
   Future<void> _insertFormula() async {
@@ -660,7 +672,7 @@ class _EditorPageState extends State<EditorPage> {
                         const DividerBuilder(),
                         const LatexBuilder(),
                         const NoteBuilder(),
-                        DocLinkBuilder(_follow),
+                        DocLinkBuilder(_tapLink),
                       ],
                     ),
                   ),
@@ -911,42 +923,11 @@ class NoteBuilder extends EmbedBuilder {
   }
 }
 
-/// Trả về ID hoặc tên file người dùng nhập, hoặc null nếu hủy hay để trống.
-Future<String?> showLinkDialog(BuildContext context) async {
-  var text = '';
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: const Text('Liên kết tài liệu'),
-      content: TextField(
-        autofocus: true,
-        autocorrect: false,
-        enableSuggestions: false,
-        decoration: const InputDecoration(
-          hintText: 'Tên file hoặc ID',
-          helperText: 'Gõ tên file hoặc dán ID',
-        ),
-        onChanged: (v) => text = v,
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(dialog), child: const Text('Hủy')),
-        TextButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Chèn')),
-      ],
-    ),
-  );
-  final input = text.trim();
-  return ok == true && input.isNotEmpty ? input : null;
-}
-
-/// Liên kết tới tài liệu khác, chạm để mở. Dữ liệu dạng "đích|tên", đích là ID
-/// hoặc đường dẫn tương đối đuôi .sdoc.
+/// Liên kết tới tài liệu khác. Dữ liệu dạng "đường dẫn tương đối|chữ hiện".
 class DocLinkBuilder extends EmbedBuilder {
   const DocLinkBuilder(this.onTap);
 
-  final void Function(String link) onTap;
+  final void Function(int offset, String link, String label) onTap;
 
   @override
   String get key => 'doclink';
@@ -960,7 +941,8 @@ class DocLinkBuilder extends EmbedBuilder {
     final split = data.indexOf('|');
     final color = Theme.of(context).colorScheme.primary;
     return GestureDetector(
-      onTap: () => onTap(data.substring(0, split)),
+      onTap: () => onTap(embedContext.node.documentOffset,
+          data.substring(0, split), data.substring(split + 1)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.link, size: 18, color: color),
         Flexible(

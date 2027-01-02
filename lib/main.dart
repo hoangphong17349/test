@@ -103,7 +103,7 @@ class _HomePageState extends State<HomePage> {
         _messenger.currentState?.showSnackBar(SnackBar(
             content: Text('Không thấy $launch. Hai app cần chọn cùng thư mục.')));
       } else {
-        await _open(found);
+        await _open(found, fromDrive: true);
       }
     } on PlatformException catch (e) {
       // Thư mục bị xóa hoặc mất quyền: cho chọn lại.
@@ -118,7 +118,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Mở trình soạn thảo. Đi theo liên kết thì nút quay lại về tài liệu trước.
-  Future<void> _open(Doc doc) async {
+  /// Tài liệu do Drive mở ([fromDrive]) thì quay lại hết là về app Drive.
+  Future<void> _open(Doc doc, {bool fromDrive = false}) async {
     _editing = true;
     final session = ++_session;
     final history = <(String, int)>[];
@@ -149,7 +150,10 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
       }
     }
-    if (session == _session) _editing = false;
+    if (session == _session) {
+      _editing = false;
+      if (fromDrive) await _store.backToDrive();
+    }
     final docs = await _store.load();
     if (mounted) setState(() => _docs = docs);
   }

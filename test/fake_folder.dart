@@ -2,12 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:soan_thao/doc_store.dart';
 
 String? launchFile;
+int backToDriveCount = 0;
 
 /// Giả lập thư mục chung bằng một Map tên file -> nội dung.
 Map<String, String> fakeFolder() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final files = <String, String>{};
   launchFile = null;
+  backToDriveCount = 0;
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(folderChannel, (call) async {
     final args = (call.arguments ?? {}) as Map;
@@ -19,6 +21,8 @@ Map<String, String> fakeFolder() {
         final file = launchFile;
         launchFile = null;
         return file;
+      case 'backToDrive':
+        backToDriveCount++;
       case 'list':
         return [
           for (final n in files.keys) {'name': n, 'size': 1, 'modified': 0}

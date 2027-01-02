@@ -17,6 +17,11 @@ class MainActivity : FlutterActivity() {
                 val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
                 result.success(if (old) null else intent.getStringExtra("file"))
                 intent.removeExtra("file")
+            } else if (call.method == "backToDrive") {
+                // Đưa app Drive (đang ở đúng thư mục cũ) trở lại phía trước.
+                packageManager.getLaunchIntentForPackage("com.example.drive")
+                    ?.let(::startActivity)
+                result.success(null)
             } else if (!folder.handle(call, result)) {
                 result.notImplemented()
             }

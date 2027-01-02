@@ -137,6 +137,9 @@ class DocStore {
   Future<String?> takeLaunchFile() =>
       folderChannel.invokeMethod<String>('takeLaunchFile');
 
+  Future<void> backToDrive() =>
+      folderChannel.invokeMethod<void>('backToDrive');
+
   Future<List<Map<dynamic, dynamic>>> _list() async =>
       (await folderChannel.invokeListMethod<Map<dynamic, dynamic>>(
           'list', {'recursive': true}))!;

@@ -1,6 +1,6 @@
 # Soạn thảo
 
-App soạn thảo văn bản (Flutter, Android). Phiên bản 0.12.0. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.7.0).
+App soạn thảo văn bản (Flutter, Android). Phiên bản 0.12.1. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.7.0).
 
 Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/download/apk/soan-thao.apk
 
@@ -21,6 +21,7 @@ Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/downloa
 - Danh sách chấm, số, checkbox, thụt sâu (96). Chạm số đầu nhóm: "Đánh số tiếp" / "Bắt đầu từ 1".
 - Xóa lùi ở đầu dòng danh sách: lần 1 bỏ số, vẫn thụt; lần 2 bỏ thụt; lần 3 mới nối lên dòng trên. Chỉ đổi dòng đó.
 - Liên kết giữa tài liệu bằng ID (10 ký tự).
+- Tài liệu mở từ Drive: quay lại thì về app Drive. Mở trong Soạn thảo thì quay lại danh sách.
 - Tab trong tài liệu: thanh ở đáy có ‹ ›, danh sách tab, +, di chuyển lên/xuống, xóa. Chưa có đổi tên tab.
 
 ## Dữ liệu
@@ -48,4 +49,4 @@ Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/downloa
 
 ## Chưa xác nhận trên máy thật
 
-Tab, liên kết bằng ID, di chuyển file (Drive), xóa lùi ở giữa danh sách (0.11.5).
+Quay về Drive (0.12.1), tab, liên kết bằng ID, di chuyển file (Drive), xóa lùi ở giữa danh sách (0.11.5).

@@ -117,6 +117,18 @@ void main() {
     // Mở trình soạn thảo, tiêu đề theo tên file đã đổi ở Drive.
     expect(find.byType(EditorPage), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Toán'), findsOneWidget);
+
+    // Quay lại thì về app Drive.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(backToDriveCount, 1);
+
+    // Mở ngay trong Soạn thảo thì quay lại chỉ về danh sách.
+    await tester.tap(find.text('Toán'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(backToDriveCount, 1);
   });
 
   testWidgets('chỉ hiện file gần đây, vẫn mở được file cũ từ Drive',

@@ -11,6 +11,7 @@ Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/downloa
 - Khi chủ repo bảo **đang thảo luận** thì không code, chờ "code đi".
 - Đẩy thẳng nhánh `main`. Sau khi đẩy, chờ build xanh rồi gửi link APK ngay trong cuộc trò chuyện.
 - Mỗi lần sửa app thì tăng `version` trong `pubspec.yaml`.
+- Thêm hay sửa tính năng, cấu trúc, cách làm việc thì **cập nhật README.md luôn** trong cùng lần đẩy (cả repo nào bị ảnh hưởng).
 - **KHÔNG tạo, thay hay xóa `signing/debug.keystore`** (2 app dùng chung, đổi là không cài đè được). Khóa công khai, chỉ để test.
 
 ## Tính năng

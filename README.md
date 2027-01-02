@@ -1,6 +1,6 @@
 # Soạn thảo
 
-App soạn thảo văn bản (Flutter, Android). Phiên bản 0.12.0. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.6.0).
+App soạn thảo văn bản (Flutter, Android). Phiên bản 0.12.0. Đi cùng app quản lý file: repo `hoangphong17349/Drive` (0.7.0).
 
 Tải APK mới nhất: https://github.com/hoangphong17349/test/releases/download/apk/soan-thao.apk
 

@@ -166,13 +166,14 @@ bool handleListBackspace(
   final newline = line.documentOffset + line.length - 1;
   final attributes = line.style.attributes;
   final indented = attributes.containsKey(Attribute.indent.key);
+  // Độ dài 0: chỉ đổi dòng này. Độ dài 1 thì Quill đổi lan sang dòng dưới.
+  void format(Attribute attribute) =>
+      controller.formatText(newline, 0, attribute);
   if (attributes.containsKey(Attribute.list.key)) {
-    controller.formatText(
-        newline, 1, Attribute.clone(Attribute.list, null));
-    if (!indented) controller.formatText(newline, 1, Attribute.indentL1);
+    format(Attribute.clone(Attribute.list, null));
+    if (!indented) format(Attribute.indentL1);
   } else if (indented) {
-    controller.formatText(
-        newline, 1, Attribute.clone(Attribute.indent, null));
+    format(Attribute.clone(Attribute.indent, null));
   } else {
     return true;
   }

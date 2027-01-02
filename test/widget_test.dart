@@ -342,6 +342,56 @@ void main() {
     expect(listed.fontFamily, normal.fontFamily);
   });
 
+  testWidgets('phím xóa ở giữa danh sách không đụng dòng dưới', (tester) async {
+    const ol = {
+      'insert': '\n',
+      'attributes': {'list': 'ordered'}
+    };
+    files['A.sdoc'] = jsonEncode({
+      'title': 'A',
+      'body': '',
+      'content': [
+        {'insert': 'a'},
+        ol,
+        {'insert': 'b'},
+        ol,
+        {'insert': 'c'},
+        ol,
+      ]
+    });
+    launchFile = 'A.sdoc';
+    await tester.pumpWidget(const EditorApp());
+    await tester.pumpAndSettle();
+    final controller =
+        tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+    controller.updateSelection(
+        const TextSelection.collapsed(offset: 2), ChangeSource.local);
+
+    List<Map<String, dynamic>?> styles() => [
+          for (final offset in [0, 2, 4])
+            (controller.document.queryChild(offset).node! as Line)
+                .style
+                .toJson()
+        ];
+
+    for (final middle in [
+      {'indent': 1},
+      null
+    ]) {
+      controller.replaceText(
+          1, 1, '', const TextSelection.collapsed(offset: 1));
+      // Bị chặn nên chữ và con trỏ giữ nguyên.
+      await tester.pumpAndSettle();
+      expect(controller.document.toPlainText(), 'a\nb\nc\n');
+      expect(styles(), [
+        {'list': 'ordered'},
+        middle,
+        {'list': 'ordered'}
+      ]);
+    }
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   test('chuyển tài liệu cũ, không ghi đè file trùng tên', () async {
     SharedPreferences.setMockInitialValues({
       'docs': jsonEncode([
